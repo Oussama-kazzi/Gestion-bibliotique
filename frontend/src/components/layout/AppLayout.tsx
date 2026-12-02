@@ -9,7 +9,7 @@ import { useAuth } from '../../lib/auth'
 import { timeAgo } from '../../lib/format'
 import type { AppNotification, Paginated, Role } from '../../lib/types'
 import { CommandPalette } from '../CommandPalette'
-import { Logo, SkipLink, ThemeToggle } from './Shared'
+import { Logo, SkipLink } from './Shared'
 
 interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; end?: boolean }
 interface NavGroup { title?: string; items: NavItem[] }
@@ -184,7 +184,6 @@ export function AppLayout() {
             <Link to="/" className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-ink-2 hover:bg-surface-3 hover:text-ink sm:inline-flex">
               <House className="size-4" /> Site public
             </Link>
-            <ThemeToggle />
             <NotificationBell base={base} />
             <AccountMenu
               name={user.name}

@@ -38,7 +38,16 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        // Images publiques (couvertures, photos, logo).
+        // Production (Vercel) : PUBLIC_DISK_DRIVER=vercel-blob -> stockage persistant Vercel Blob (App\Support\VercelBlobAdapter).
+        // Local : disque storage/app/public habituel.
+        'public' => env('PUBLIC_DISK_DRIVER') === 'vercel-blob' ? [
+            'driver' => 'vercel-blob',
+            'token' => env('BLOB_READ_WRITE_TOKEN'),
+            'visibility' => 'public',
+            'throw' => true, // un envoi raté doit produire une erreur claire, pas un chemin vers un fichier absent
+            'report' => true,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',

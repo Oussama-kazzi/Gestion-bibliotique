@@ -13,6 +13,7 @@ import { DataTable, Pagination } from '../../components/ui/Table'
 import { ApiError, api, download, query } from '../../lib/api'
 import { authorsOf, conditionLabel, copyStatus, formatDate, loanStatus, reservationStatus } from '../../lib/format'
 import { useApi, useDebounce, useDocumentTitle } from '../../lib/hooks'
+import { IMAGE_PRESETS, prepareImage } from '../../lib/images'
 import { useToast } from '../../lib/toast'
 import type { Author, Book, BookCopy, Category, Loan, Paginated, Publisher, Reservation } from '../../lib/types'
 import { useBase, useIsAdmin } from './common'
@@ -340,7 +341,7 @@ export function BookFormPage() {
     const data = new FormData()
     Object.entries(form).forEach(([k, v]) => v !== '' && data.append(k, v))
     data.append('author_ids', authors.map((a) => a.id).join(','))
-    if (cover) data.append('cover', cover)
+    if (cover) data.append('cover', await prepareImage(cover, IMAGE_PRESETS.cover))
     if (removeCover) data.append('remove_cover', '1')
     try {
       const res = await api.post<{ message: string; book: Book }>(editing ? `/admin/books/${id}` : '/admin/books', data)

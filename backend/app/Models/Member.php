@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicFiles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -63,7 +64,7 @@ class Member extends Model
 
     public function getPhotoUrlAttribute(): ?string
     {
-        return $this->photo_path ? asset('storage/'.$this->photo_path) : null;
+        return PublicFiles::url($this->photo_path);
     }
 
     // Adhésion valide = compte actif ET date d'expiration non dépassée.

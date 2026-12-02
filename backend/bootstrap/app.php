@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use League\Flysystem\UnableToWriteFile;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -26,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Pas de page de connexion côté Laravel : un visiteur non connecté reçoit une erreur 401 (jamais une redirection)
         $middleware->redirectGuestsTo(fn () => null);
         $middleware->throttleApi('api');
+        // Derrière un proxy (Vercel) : TRUSTED_PROXIES=* pour lire HTTPS et l'IP réelle. Désactivé si la variable est absente.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -54,6 +59,12 @@ return Application::configure(basePath: dirname(__DIR__))
                     ? 'Élément introuvable.' : 'Ressource introuvable.';
 
                 return response()->json(['message' => $message], 404);
+            }
+        });
+        // Stockage des images (Vercel Blob) momentanément indisponible : message clair, rien n'a été modifié
+        $exceptions->render(function (UnableToWriteFile $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => "L'image n'a pas pu être enregistrée. Réessayez dans quelques instants."], 503);
             }
         });
         $exceptions->render(function (TooManyRequestsHttpException $e, Request $request) {

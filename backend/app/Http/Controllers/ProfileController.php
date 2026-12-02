@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Support\PublicFiles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -67,10 +67,7 @@ class ProfileController extends Controller
         abort_unless($member, 403, 'Seuls les adhérents ont une photo de carte.');
         $request->validate(['photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=4000,max_height=4000']]);
 
-        if ($member->photo_path) {
-            Storage::disk('public')->delete($member->photo_path);
-        }
-        $member->update(['photo_path' => $request->file('photo')->store('photos', 'public')]);
+        PublicFiles::replace($request->file('photo'), 'photos', $member->photo_path, fn (string $path) => $member->update(['photo_path' => $path]));
 
         return response()->json(['user' => AuthController::profile($request->user()->refresh())]);
     }

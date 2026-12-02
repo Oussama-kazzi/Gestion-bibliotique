@@ -11,6 +11,7 @@ import { ApiError, api, query } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { formatDate, formatDateTime, formatMoney } from '../../lib/format'
 import { useApi, useDebounce, useDocumentTitle } from '../../lib/hooks'
+import { IMAGE_PRESETS, prepareImage } from '../../lib/images'
 import { useSettings } from '../../lib/settings'
 import { useToast } from '../../lib/toast'
 import type { Paginated, User } from '../../lib/types'
@@ -223,7 +224,7 @@ export function LibrarySettingsPage() {
   }
   const uploadLogo = async (file: File) => {
     const fd = new FormData()
-    fd.append('logo', file)
+    fd.append('logo', await prepareImage(file, IMAGE_PRESETS.logo))
     try {
       await api.post('/admin/settings/logo', fd)
       toast.success('Logo mis à jour.')
@@ -274,13 +275,10 @@ export function LibrarySettingsPage() {
           {text('currency', 'Devise')}
         </div>
       </Card>
-      <Card title="Notifications et apparence">
-        <div className="grid items-end gap-4 sm:grid-cols-3">
+      <Card title="Notifications">
+        <div className="grid items-end gap-4 sm:grid-cols-2">
           <Checkbox label="Envoyer aussi les notifications par e-mail" checked={!!form.email_notifications_enabled} onChange={(e) => setForm({ ...form, email_notifications_enabled: e.target.checked })} />
           {num('reminder_days_before_due', 'Rappel avant échéance (jours)', '0 = pas de rappel')}
-          <Select label="Thème par défaut" value={String(form.default_theme ?? 'system')} onChange={(e) => setForm({ ...form, default_theme: e.target.value })}>
-            <option value="system">Système</option><option value="light">Clair</option><option value="dark">Sombre</option>
-          </Select>
         </div>
       </Card>
     </form>

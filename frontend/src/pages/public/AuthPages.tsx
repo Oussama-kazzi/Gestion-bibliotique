@@ -93,12 +93,15 @@ export function LoginPage() {
         </div>
         <Button type="submit" className="w-full rounded-full" size="lg" loading={busy} icon={<LogIn className="size-4" />}>Se connecter</Button>
       </form>
-      {import.meta.env.DEV && <DemoAccounts onPick={(email, password) => setForm({ ...form, email, password })} />}
+      {SHOW_DEMO_ACCOUNTS && <DemoAccounts onPick={(email, password) => setForm({ ...form, email, password })} />}
     </AuthShell>
   )
 }
 
-// Comptes de démonstration : affichés UNIQUEMENT en développement (jamais dans la version de production).
+// Comptes de démonstration : affichés en développement, et en production seulement si VITE_DEMO_ACCOUNTS=true
+// (site de présentation du projet). Attention : leurs mots de passe deviennent alors publics.
+const SHOW_DEMO_ACCOUNTS = import.meta.env.DEV || import.meta.env.VITE_DEMO_ACCOUNTS === 'true'
+
 function DemoAccounts({ onPick }: { onPick: (email: string, password: string) => void }) {
   const accounts = [
     ['Administrateur', 'admin@bibliohub.ma', 'Admin@2026'],
@@ -107,7 +110,7 @@ function DemoAccounts({ onPick }: { onPick: (email: string, password: string) =>
   ]
   return (
     <div className="mt-8 rounded-xl border border-dashed border-line p-4">
-      <p className="chapter-label text-accent-700 dark:text-accent-400">Comptes de démonstration (développement)</p>
+      <p className="chapter-label text-accent-700 dark:text-accent-400">Comptes de démonstration{import.meta.env.DEV ? ' (développement)' : ''}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         {accounts.map(([role, email, password]) => (
           <button key={email} type="button" onClick={() => onPick(email, password)} className="rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-brand-300 hover:bg-surface-2">

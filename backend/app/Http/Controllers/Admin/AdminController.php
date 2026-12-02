@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\PublicFiles;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -106,10 +106,7 @@ class AdminController extends Controller
     public function uploadLogo(Request $request): JsonResponse
     {
         $request->validate(['logo' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024']]);
-        if ($old = Settings::get('logo_path')) {
-            Storage::disk('public')->delete($old);
-        }
-        Settings::set(['logo_path' => $request->file('logo')->store('logos', 'public')]);
+        PublicFiles::replace($request->file('logo'), 'logos', Settings::get('logo_path'), fn (string $path) => Settings::set(['logo_path' => $path]));
         ActivityLog::record('parametres.logo', 'Nouveau logo de la bibliothèque');
 
         return response()->json(['message' => 'Logo mis à jour.', 'settings' => Settings::all()]);

@@ -3,13 +3,17 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\VercelBlobAdapter;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use League\Flysystem\Filesystem;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,6 +24,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Disque « vercel-blob » : images persistantes en production (voir config/filesystems.php)
+        Storage::extend('vercel-blob', function ($app, array $config) {
+            $adapter = new VercelBlobAdapter((string) ($config['token'] ?? ''));
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
+
         // Limitation du nombre de requêtes (protection contre les abus et la force brute)
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute((int) env('API_THROTTLE', 180))->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('login', fn (Request $request) => [

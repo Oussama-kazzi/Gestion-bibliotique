@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicFiles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -59,7 +60,7 @@ class Book extends Model
 
     public function getCoverUrlAttribute(): ?string
     {
-        return $this->cover_path ? asset('storage/'.$this->cover_path) : null;
+        return PublicFiles::url($this->cover_path);
     }
 
     // Ajoute les compteurs d'exemplaires (total / disponibles) à la requête.

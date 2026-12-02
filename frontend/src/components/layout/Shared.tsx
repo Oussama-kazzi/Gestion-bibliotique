@@ -1,9 +1,7 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { homeFor, useAuth } from '../../lib/auth'
 import { useSettings } from '../../lib/settings'
-import { useTheme, type ThemeChoice } from '../../lib/theme'
 import type { Role } from '../../lib/types'
 import { Spinner } from '../ui/Feedback'
 
@@ -35,25 +33,6 @@ export function Logo({ compact = false, light = false, responsive = false }: { c
         </span>
       )}
     </span>
-  )
-}
-
-// Bouton qui fait tourner le thème : clair -> sombre -> système
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
-  const next: Record<ThemeChoice, ThemeChoice> = { light: 'dark', dark: 'system', system: 'light' }
-  const labels: Record<ThemeChoice, string> = { light: 'Thème clair', dark: 'Thème sombre', system: 'Thème du système' }
-  const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
-  return (
-    <button
-      type="button"
-      onClick={() => setTheme(next[theme])}
-      className="inline-flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-3 hover:text-ink"
-      aria-label={`${labels[theme]} (cliquer pour changer)`}
-      title={labels[theme]}
-    >
-      <Icon className="size-5" />
-    </button>
   )
 }
 

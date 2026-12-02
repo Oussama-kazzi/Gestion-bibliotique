@@ -59,7 +59,7 @@ class Settings
             $raw = array_key_exists($key, $stored) ? $stored[$key] : $default;
             $values[$key] = self::cast($key, $raw);
         }
-        $values['logo_url'] = $values['logo_path'] ? asset('storage/'.$values['logo_path']) : null;
+        $values['logo_url'] = PublicFiles::url($values['logo_path']);
 
         return $values;
     }

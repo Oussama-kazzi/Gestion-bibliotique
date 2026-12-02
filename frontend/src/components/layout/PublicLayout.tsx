@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-rou
 import { homeFor, useAuth } from '../../lib/auth'
 import { gsap, MQ, motion, ScrollTrigger, useGSAP } from '../../lib/motion'
 import { useSettings } from '../../lib/settings'
-import { Logo, SkipLink, ThemeToggle } from './Shared'
+import { Logo, SkipLink } from './Shared'
 
 const links = [
   { to: '/', label: 'Accueil', end: true },
@@ -103,7 +103,6 @@ export function PublicLayout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
-            <span data-nav-item><ThemeToggle /></span>
             {user ? (
               <Link to={homeFor(user.role)} data-nav-item className="inline-flex h-10 items-center rounded-full bg-brand-700 px-5 text-sm font-semibold text-ivory transition-colors hover:bg-brand-800">
                 Mon espace

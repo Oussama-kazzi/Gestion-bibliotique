@@ -152,13 +152,12 @@ test.describe('site public', () => {
     }
   })
 
-  test('mode sombre', async ({ page }) => {
+  test('toujours en mode clair, même si le système est en sombre', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.addInitScript(() => localStorage.setItem('theme', 'dark')) // ancien choix mémorisé
     await page.goto('/')
-    await page.getByRole('button', { name: /Thème/ }).click() // système -> clair
-    await page.getByRole('button', { name: /Thème clair/ }).click() // clair -> sombre
-    await expect(page.locator('html')).toHaveClass(/dark/)
-    await page.reload()
-    await expect(page.locator('html')).toHaveClass(/dark/) // choix mémorisé
+    await expect(page.getByRole('button', { name: /Thème/ })).toHaveCount(0)
+    await expect(page.locator('html')).not.toHaveClass(/dark/)
     await expectAccessible(page)
   })
 })

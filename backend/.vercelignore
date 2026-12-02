@@ -1,0 +1,15 @@
+# Jamais envoyé à Vercel : secrets locaux, dépendances (réinstallées par Composer sur Vercel), tests et caches locaux
+/.env
+/.env.*
+!/.env.example
+/vendor
+/node_modules
+/tests
+/storage/logs
+/storage/framework/cache/data
+/storage/framework/sessions
+/storage/framework/views
+/storage/framework/testing
+/bootstrap/cache/*.php
+/.phpunit.result.cache
+/.phpunit.cache

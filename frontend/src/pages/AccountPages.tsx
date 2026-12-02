@@ -10,7 +10,7 @@ import { ApiError, api, query } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { formatDateTime, timeAgo } from '../lib/format'
 import { useApi, useDocumentTitle } from '../lib/hooks'
-import { useTheme, type ThemeChoice } from '../lib/theme'
+import { IMAGE_PRESETS, prepareImage } from '../lib/images'
 import { useToast } from '../lib/toast'
 import type { AppNotification, Paginated, User } from '../lib/types'
 
@@ -99,7 +99,7 @@ export function ProfilePage() {
 
   const uploadPhoto = async (file: File) => {
     const data = new FormData()
-    data.append('photo', file)
+    data.append('photo', await prepareImage(file, IMAGE_PRESETS.photo))
     try {
       const res = await api.post<{ user: User }>('/profile/photo', data)
       setUser(res.user)
@@ -147,16 +147,15 @@ export function ProfilePage() {
 export function AccountSettingsPage() {
   useDocumentTitle('Paramètres du compte')
   const { user, setUser } = useAuth()
-  const { theme, setTheme } = useTheme()
   const toast = useToast()
   const [pwd, setPwd] = useState({ current_password: '', password: '', password_confirmation: '' })
   const [pwdError, setPwdError] = useState<ApiError | null>(null)
   const [busy, setBusy] = useState(false)
   if (!user) return null
 
-  const savePrefs = async (changes: Partial<{ theme: ThemeChoice; email_notifications: boolean }>) => {
-    const next = { theme: (changes.theme ?? theme) as ThemeChoice, email_notifications: changes.email_notifications ?? user.email_notifications }
-    if (changes.theme) setTheme(changes.theme)
+  // Le site est toujours en clair : l'API attend encore un thème, on envoie donc « light ».
+  const savePrefs = async (changes: { email_notifications: boolean }) => {
+    const next = { theme: 'light', email_notifications: changes.email_notifications }
     try {
       const res = await api.put<{ user: User }>('/profile/preferences', next)
       setUser(res.user)
@@ -179,17 +178,7 @@ export function AccountSettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHeader title="Paramètres" description="Apparence, notifications et sécurité de votre compte." />
-      <Card title="Apparence">
-        <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Thème">
-          {([['light', 'Clair'], ['dark', 'Sombre'], ['system', 'Comme le système']] as const).map(([value, label]) => (
-            <button key={value} role="radio" aria-checked={theme === value} onClick={() => savePrefs({ theme: value })}
-              className={`rounded-lg border px-4 py-3 text-left text-sm font-medium ${theme === value ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200' : 'border-line text-ink hover:bg-surface-2'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </Card>
+      <PageHeader title="Paramètres" description="Notifications et sécurité de votre compte." />
       <Card title="Notifications">
         <Checkbox label="Recevoir aussi les notifications par e-mail (rappels, réservations disponibles, retards…)" checked={user.email_notifications} onChange={(e) => savePrefs({ email_notifications: e.target.checked })} />
         <p className="mt-2 text-xs text-ink-3">Les notifications restent toujours visibles dans l'application.</p>

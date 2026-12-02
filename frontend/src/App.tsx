@@ -17,8 +17,25 @@ import { HomePage } from './pages/public/HomePage'
 import { AboutPage, CategoriesPage, ContactPage, CreditsPage, NotFoundPage } from './pages/public/InfoPages'
 
 // Les espaces connectés sont chargés à la demande (fichiers séparés) : le site public reste léger.
+// Après un nouveau déploiement, un onglet resté ouvert réclame les anciens fichiers (noms changés) : on recharge
+// alors la page une fois pour obtenir la nouvelle version. Garde-fou : pas plus d'un rechargement par minute.
+async function loadOrReload<T>(loader: () => Promise<T>): Promise<T> {
+  try {
+    return await loader()
+  } catch (error) {
+    let last = 0
+    try { last = Number(sessionStorage.getItem('chunk-reload-at') ?? 0) } catch { /* stockage indisponible */ }
+    if (Date.now() - last > 60_000) {
+      try { sessionStorage.setItem('chunk-reload-at', String(Date.now())) } catch { /* stockage indisponible */ }
+      window.location.reload()
+      return new Promise<T>(() => {}) // la page se recharge : on reste sur l'indicateur de chargement
+    }
+    throw error
+  }
+}
+
 const named = <T extends Record<string, unknown>>(loader: () => Promise<T>, name: keyof T) =>
-  lazy(async () => ({ default: (await loader())[name] as React.ComponentType<Record<string, unknown>> }))
+  lazy(async () => ({ default: (await loadOrReload(loader))[name] as React.ComponentType<Record<string, unknown>> }))
 
 const member = () => import('./pages/member/MemberPages')
 const account = () => import('./pages/AccountPages')

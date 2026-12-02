@@ -1,53 +1,20 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, type ReactNode } from 'react'
 
-export type ThemeChoice = 'light' | 'dark' | 'system'
+// Le site est toujours en mode clair : le mode sombre a été retiré (aucun bouton, et le réglage
+// « sombre » du système est ignoré). Les styles `dark:` restent dans le code mais ne s'activent plus.
+const ThemeContext = createContext<{ isDark: boolean }>({ isDark: false })
 
-const ThemeContext = createContext<{ theme: ThemeChoice; setTheme: (t: ThemeChoice) => void; isDark: boolean }>({
-  theme: 'system',
-  setTheme: () => {},
-  isDark: false,
-})
-
-function systemPrefersDark() {
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-}
-
-function readStored(): ThemeChoice {
-  try {
-    const value = localStorage.getItem('theme')
-    return value === 'light' || value === 'dark' ? value : 'system'
-  } catch {
-    return 'system'
-  }
-}
-
-// Mode clair / sombre : la classe "dark" est ajoutée sur <html>. Le choix est mémorisé dans le navigateur.
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeChoice>(readStored)
-  const [isDark, setIsDark] = useState(() => theme === 'dark' || (theme === 'system' && systemPrefersDark()))
-
   useEffect(() => {
-    const apply = () => {
-      const dark = theme === 'dark' || (theme === 'system' && systemPrefersDark())
-      document.documentElement.classList.toggle('dark', dark)
-      setIsDark(dark)
-    }
-    apply()
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
-    media?.addEventListener('change', apply)
-    return () => media?.removeEventListener('change', apply)
-  }, [theme])
-
-  const setTheme = (t: ThemeChoice) => {
-    setThemeState(t)
+    document.documentElement.classList.remove('dark')
     try {
-      localStorage.setItem('theme', t)
+      localStorage.removeItem('theme') // ancien choix « sombre » mémorisé par le navigateur
     } catch {
-      /* stockage indisponible : le thème reste valable pour la session */
+      /* stockage indisponible : rien à nettoyer */
     }
-  }
+  }, [])
 
-  return <ThemeContext.Provider value={{ theme, setTheme, isDark }}>{children}</ThemeContext.Provider>
+  return <ThemeContext.Provider value={{ isDark: false }}>{children}</ThemeContext.Provider>
 }
 
 export function useTheme() {

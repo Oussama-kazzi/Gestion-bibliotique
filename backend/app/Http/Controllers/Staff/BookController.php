@@ -11,11 +11,11 @@ use App\Models\Category;
 use App\Models\Loan;
 use App\Models\Publisher;
 use App\Models\Reservation;
+use App\Support\PublicFiles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -70,15 +70,17 @@ class BookController extends Controller
     {
         Gate::authorize('manage-catalog');
         $data = $this->validated($request, $book);
-        DB::transaction(function () use ($request, $data, $book) {
+        $removed = null;
+        DB::transaction(function () use ($request, $data, $book, &$removed) {
             $book->update(collect($data)->except(['author_ids', 'cover', 'remove_cover'])->all());
             $book->authors()->sync($data['author_ids']);
             if ($request->boolean('remove_cover') && $book->cover_path) {
-                Storage::disk('public')->delete($book->cover_path);
+                $removed = $book->cover_path;
                 $book->update(['cover_path' => null]);
             }
             $this->saveCover($request, $book);
         });
+        PublicFiles::delete($removed); // fichier supprimé seulement après l'enregistrement en base
         ActivityLog::record('livre.modification', "Modification du livre « {$book->title} »", $book);
 
         return response()->json(['message' => 'Livre modifié.', 'book' => $book->load('authors')]);
@@ -107,11 +109,10 @@ class BookController extends Controller
         if ($book->copies()->exists()) {
             return response()->json(['message' => 'Ce livre possède des exemplaires : archivez-le plutôt que de le supprimer.'], 422);
         }
-        if ($book->cover_path) {
-            Storage::disk('public')->delete($book->cover_path);
-        }
         $title = $book->title;
+        $cover = $book->cover_path;
         $book->delete();
+        PublicFiles::delete($cover); // pas de couverture orpheline dans le stockage
         ActivityLog::record('livre.suppression', "Suppression du livre « {$title} »");
 
         return response()->json(['message' => 'Livre supprimé.']);
@@ -248,10 +249,8 @@ class BookController extends Controller
         if (! $request->hasFile('cover')) {
             return;
         }
-        if ($book->cover_path) {
-            Storage::disk('public')->delete($book->cover_path);
-        }
         // store() génère un nom de fichier aléatoire : impossible d'écraser un autre fichier.
-        $book->update(['cover_path' => $request->file('cover')->store('covers', 'public')]);
+        // L'ancienne couverture n'est supprimée qu'une fois la nouvelle enregistrée.
+        PublicFiles::replace($request->file('cover'), 'covers', $book->cover_path, fn (string $path) => $book->update(['cover_path' => $path]));
     }
 }
