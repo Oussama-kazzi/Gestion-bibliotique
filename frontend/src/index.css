@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+
+/* Le mode sombre est activé par la classe "dark" sur <html> (voir lib/theme.tsx) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Système de design Dar Lektab — « Bibliothèque éditoriale moderne »
+ * Palette : Encre #202420 · Bois #684B36 · Or #B99558 · Forêt #183D32 · Ivoire #F5F1E8
+ * Les utilitaires historiques « brand » (vert forêt) et « accent » (or) sont conservés :
+ * toute l'application adopte la nouvelle identité sans changer chaque page.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-logo: 'Playfair Display', Georgia, 'Times New Roman', serif; /* réservé au nom « Dar Lektab » */
+
+  /* Vert forêt */
+  --color-brand-50: #eef3f0;
+  --color-brand-100: #d6e3dc;
+  --color-brand-200: #aec8bb;
+  --color-brand-300: #8fb7a4;
+  --color-brand-400: #52826f;
+  --color-brand-500: #2f6452;
+  --color-brand-600: #214f41;
+  --color-brand-700: #183d32;
+  --color-brand-800: #12302a;
+  --color-brand-900: #0d241f;
+  --color-brand-950: #081713;
+
+  /* Or patiné */
+  --color-accent-300: #dcc59b;
+  --color-accent-400: #cdb17e;
+  --color-accent-500: #b99558;
+  --color-accent-600: #9a7a42;
+  --color-accent-700: #7a5f31;
+
+  /* Bois, encre, ivoire */
+  --color-wood: #684b36;
+  --color-ink-black: #202420;
+  --color-ivory: #f5f1e8;
+  /* Pastels des badges et des arcs (Coups de cœur, rayons, étapes) */
+  --color-pastel-1: #f2c48d;
+  --color-pastel-2: #a8d5ba;
+  --color-pastel-3: #eeb3a3;
+  --color-pastel-4: #b7cde8;
+  --color-pastel-5: #d8c6ee;
+  --color-paper: #faf9f6;
+
+  /* Couleurs de surface (changent en mode sombre) */
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  /* Formes : coins discrets, esprit imprimé plutôt que « carte SaaS » */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+
+  /* Ombres chaudes et légères */
+  --shadow-sm: 0 1px 2px rgb(32 36 32 / 0.06);
+  --shadow-md: 0 4px 14px -4px rgb(32 36 32 / 0.12);
+  --shadow-lg: 0 14px 34px -12px rgb(32 36 32 / 0.22);
+  --shadow-xl: 0 24px 60px -20px rgb(32 36 32 / 0.32);
+
+  /* Mouvement */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --surface: #faf9f6;
+  --surface-2: #f5f1e8;
+  --surface-3: #ebe4d4;
+  --line: #ddd3bf;
+  --ink: #202420;
+  --ink-2: #4a4b42;
+  --ink-3: #6a665a;
+  color-scheme: light;
+}
+
+.dark {
+  --surface: #1a1f1b;
+  --surface-2: #121613;
+  --surface-3: #252b26;
+  --line: #343b35;
+  --ink: #f1ede3;
+  --ink-2: #c9c2b2;
+  --ink-3: #a39c8b;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Grain de papier très léger (SVG inline, aucune image externe) */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.33 0 0 0 0 0.24 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Chiffres alignés (lining) pour les nombres en serif : plus lisibles dans les statistiques */
+.font-display, .display-xl, .display-lg, .display-md { font-variant-numeric: lining-nums; }
+
+/* Typographie éditoriale fluide */
+.display-xl { font-family: var(--font-display); font-weight: 600; line-height: 1.02; letter-spacing: -0.02em; font-size: clamp(2.6rem, 1.4rem + 5vw, 6.2rem); }
+.display-lg { font-family: var(--font-display); font-weight: 600; line-height: 1.06; letter-spacing: -0.015em; font-size: clamp(2.1rem, 1.3rem + 3.2vw, 4.2rem); }
+.display-md { font-family: var(--font-display); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.8rem); }
+/* Surtitre (« Rayon 01 », « n° 1 des plus empruntés », « Résumé »…) : doré, demi-gras, casse normale — même style partout */
+.chapter-label { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em; text-transform: none; }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Contour visible pour la navigation au clavier (accessibilité) */
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* Soulignement animé des liens de navigation */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.4s var(--ease-editorial);
+}
+.link-underline:hover, .link-underline:focus-visible, .link-underline[aria-current='page'] { background-size: 100% 1px; }
+
+/* Effet de tranche / reliure à gauche des couvertures */
+.book-spine { position: relative; }
+.book-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0, rgb(255 255 255 / 0.18) 2.5%, rgb(0 0 0 / 0.08) 5%, transparent 9%), linear-gradient(0deg, rgb(0 0 0 / 0.06), transparent 30%);
+}
+
+@keyframes skeleton {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Espace de gestion : chaque page entre en douceur (désactivé si mouvement réduit, cf. plus bas) */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-page-in { animation: page-in 0.35s var(--ease-editorial) both; }
+
+/* Listes déroulantes : flèche discrète dessinée en SVG (remplace la flèche native) */
+.select-chevron {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a665a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 1rem;
+}
+.dark .select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Impression : seuls les éléments ".print-area" sont imprimés (reçus, cartes) */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; margin: 0 auto; box-shadow: none !important; }
+  .no-print { display: none !important; }
+}
+
+/* Mode sombre : liens verts éclaircis pour garder un contraste suffisant (WCAG AA) */
+.dark .text-brand-600, .dark .text-brand-700 { color: var(--color-brand-300); }
+
+/* Carte douce commune à tout le site : coins de 20 px, fond clair, ombre légère (comme la carte de « Coups de cœur ») */
+@utility surface-card {
+  border-radius: 20px;
+  background-color: var(--surface);
+  box-shadow: inset 0 1px 0 rgb(32 36 32 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.28);
+}

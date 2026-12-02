@@ -1,0 +1,500 @@
+openapi: 3.0.3
+info:
+  title: API Dar Lektab
+  version: 1.0.0
+  description: |
+    API REST de l'application de gestion de bibliothèque Dar Lektab (projet universitaire).
+
+    **Authentification** : Laravel Sanctum en mode SPA (cookie de session + jeton CSRF).
+    1. `GET /sanctum/csrf-cookie` (dépose le cookie `XSRF-TOKEN`)
+    2. `POST /api/login` avec l'en-tête `X-XSRF-TOKEN`
+    3. Les requêtes suivantes envoient automatiquement le cookie de session.
+
+    **Rôles** : `admin`, `bibliothecaire`, `adherent`. Les routes `/api/staff/*` exigent admin ou bibliothécaire,
+    `/api/admin/*` exigent admin, `/api/me/*` exigent adhérent. Erreurs : 401 (non connecté), 403 (rôle insuffisant),
+    404 (introuvable), 422 (validation, messages en français), 429 (trop de requêtes).
+servers:
+  - url: http://localhost:8000
+    description: Développement
+tags:
+  - name: Public
+  - name: Authentification
+  - name: Profil et notifications
+  - name: Espace adhérent
+  - name: Personnel — circulation
+  - name: Personnel — adhérents et catalogue
+  - name: Administration
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: dar-lektab-session
+  responses:
+    Validation:
+      description: Données invalides
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
+    Forbidden:
+      description: Rôle insuffisant
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Message' }
+    Unauthenticated:
+      description: Non connecté
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Message' }
+  parameters:
+    page: { name: page, in: query, schema: { type: integer, minimum: 1 } }
+    q: { name: q, in: query, description: Recherche texte, schema: { type: string } }
+    from: { name: from, in: query, schema: { type: string, format: date } }
+    to: { name: to, in: query, schema: { type: string, format: date } }
+    id: { name: id, in: path, required: true, schema: { type: integer } }
+  schemas:
+    Message:
+      type: object
+      properties: { message: { type: string, example: Opération réussie. } }
+    ValidationError:
+      type: object
+      properties:
+        message: { type: string, example: Le champ adresse e-mail est obligatoire. }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+    Paginated:
+      type: object
+      properties:
+        current_page: { type: integer }
+        last_page: { type: integer }
+        per_page: { type: integer }
+        total: { type: integer }
+        from: { type: integer, nullable: true }
+        to: { type: integer, nullable: true }
+        data: { type: array, items: { type: object } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [admin, bibliothecaire, adherent] }
+        role_label: { type: string }
+        theme: { type: string, enum: [light, dark, system] }
+        email_notifications: { type: boolean }
+        member: { $ref: '#/components/schemas/Member', nullable: true }
+    Member:
+      type: object
+      properties:
+        id: { type: integer }
+        membership_number: { type: string, example: BH-000042 }
+        first_name: { type: string }
+        last_name: { type: string }
+        full_name: { type: string }
+        phone: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        registered_at: { type: string, format: date }
+        expires_at: { type: string, format: date }
+        status: { type: string, enum: [actif, suspendu] }
+        is_valid: { type: boolean, description: Compte actif et adhésion non expirée }
+        photo_url: { type: string, nullable: true }
+    Book:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        isbn: { type: string, example: '9782070360024' }
+        category_id: { type: integer }
+        publisher_id: { type: integer, nullable: true }
+        published_at: { type: string, format: date, nullable: true }
+        language: { type: string }
+        description: { type: string, nullable: true }
+        cover_url: { type: string, nullable: true }
+        pages: { type: integer, nullable: true }
+        shelf_location: { type: string, nullable: true }
+        is_archived: { type: boolean }
+        copies_count: { type: integer }
+        available_copies_count: { type: integer }
+        authors: { type: array, items: { type: object, properties: { id: { type: integer }, name: { type: string } } } }
+    BookCopy:
+      type: object
+      properties:
+        id: { type: integer }
+        book_id: { type: integer }
+        inventory_number: { type: string, example: INV-2026-000123 }
+        barcode: { type: string, example: BH00000123 }
+        condition: { type: string, enum: [neuf, bon, moyen, abime] }
+        acquired_at: { type: string, format: date, nullable: true }
+        location: { type: string, nullable: true }
+        status: { type: string, enum: [disponible, emprunte, reserve, maintenance, perdu, archive] }
+    Loan:
+      type: object
+      properties:
+        id: { type: integer }
+        member_id: { type: integer }
+        book_copy_id: { type: integer }
+        borrowed_at: { type: string, format: date }
+        due_at: { type: string, format: date }
+        returned_at: { type: string, format: date, nullable: true }
+        status: { type: string, enum: [en_cours, en_retard, retourne, perdu] }
+        daily_penalty_rate: { type: string, example: '5.00', description: Taux mémorisé au moment de l'emprunt }
+        extensions_count: { type: integer }
+        days_late: { type: integer }
+        estimated_penalty: { type: string, example: '20.00' }
+    Reservation:
+      type: object
+      properties:
+        id: { type: integer }
+        member_id: { type: integer }
+        book_id: { type: integer }
+        book_copy_id: { type: integer, nullable: true }
+        status: { type: string, enum: [en_attente, confirmee, disponible, annulee, expiree, terminee] }
+        reserved_at: { type: string, format: date-time }
+        pickup_deadline: { type: string, format: date, nullable: true }
+        queue_position: { type: integer, nullable: true }
+    Penalty:
+      type: object
+      properties:
+        id: { type: integer }
+        member_id: { type: integer }
+        loan_id: { type: integer, nullable: true }
+        type: { type: string, enum: [retard, perte, degradation] }
+        days_late: { type: integer }
+        amount: { type: string, example: '20.00' }
+        paid_amount: { type: string }
+        remaining_amount: { type: string }
+        status: { type: string, enum: [impayee, partielle, payee, annulee] }
+    Payment:
+      type: object
+      properties:
+        id: { type: integer }
+        penalty_id: { type: integer }
+        amount: { type: string }
+        method: { type: string, enum: [especes, carte, virement] }
+        reference: { type: string, example: PAY-20261130-A1B2C3 }
+        paid_at: { type: string, format: date-time }
+
+security:
+  - session: []
+
+paths:
+  /sanctum/csrf-cookie:
+    get:
+      tags: [Authentification]
+      summary: Obtenir le cookie CSRF (à appeler avant toute requête POST/PUT/DELETE)
+      security: []
+      responses: { '204': { description: Cookie XSRF-TOKEN déposé } }
+
+  /api/settings/public:
+    get: { tags: [Public], summary: Paramètres publics (nom, contact, règles de prêt), security: [], responses: { '200': { description: OK } } }
+  /api/home:
+    get: { tags: [Public], summary: "Page d'accueil : nouveautés, populaires, catégories, statistiques", security: [], responses: { '200': { description: OK } } }
+  /api/categories:
+    get: { tags: [Public], summary: Catégories avec nombre de livres, security: [], responses: { '200': { description: OK } } }
+  /api/authors:
+    get: { tags: [Public], summary: Liste des auteurs, security: [], responses: { '200': { description: OK } } }
+  /api/publishers:
+    get: { tags: [Public], summary: Liste des éditeurs, security: [], responses: { '200': { description: OK } } }
+  /api/languages:
+    get: { tags: [Public], summary: Langues présentes dans le catalogue, security: [], responses: { '200': { description: OK } } }
+  /api/catalog:
+    get:
+      tags: [Public]
+      summary: Catalogue (livres non archivés) avec recherche, filtres, tri et pagination
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/q'
+        - { name: category, in: query, description: Identifiant ou slug, schema: { type: string } }
+        - { name: author_id, in: query, schema: { type: integer } }
+        - { name: language, in: query, schema: { type: string } }
+        - { name: available, in: query, description: '1 = disponibles uniquement', schema: { type: integer, enum: [0, 1] } }
+        - { name: sort, in: query, schema: { type: string, enum: [title, recent, popular, year] } }
+        - { name: per_page, in: query, schema: { type: integer, maximum: 60 } }
+        - $ref: '#/components/parameters/page'
+      responses:
+        '200': { description: Page de livres, content: { application/json: { schema: { $ref: '#/components/schemas/Paginated' } } } }
+  /api/catalog/{id}:
+    get:
+      tags: [Public]
+      summary: Fiche d'un livre (+ livres similaires, + favori/réservation si adhérent connecté)
+      security: []
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: OK }, '404': { description: Introuvable ou archivé } }
+
+  /api/login:
+    post:
+      tags: [Authentification]
+      summary: Connexion (5 tentatives par minute)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: { email: { type: string }, password: { type: string }, remember: { type: boolean } }
+      responses:
+        '200': { description: Connecté, content: { application/json: { schema: { type: object, properties: { user: { $ref: '#/components/schemas/User' } } } } } }
+        '422': { $ref: '#/components/responses/Validation' }
+        '429': { description: Trop de tentatives }
+  /api/register:
+    post:
+      tags: [Authentification]
+      summary: Inscription en ligne d'un adhérent (crée le compte, la fiche adhérent et l'abonnement)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, email, password, password_confirmation]
+              properties:
+                first_name: { type: string }
+                last_name: { type: string }
+                email: { type: string }
+                phone: { type: string }
+                address: { type: string }
+                password: { type: string, description: '8 caractères min., lettres et chiffres' }
+                password_confirmation: { type: string }
+      responses: { '201': { description: Inscrit et connecté }, '422': { $ref: '#/components/responses/Validation' } }
+  /api/logout:
+    post: { tags: [Authentification], summary: Déconnexion, responses: { '200': { description: OK } } }
+  /api/user:
+    get: { tags: [Authentification], summary: Utilisateur connecté, responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthenticated' } } }
+  /api/forgot-password:
+    post: { tags: [Authentification], summary: Envoi du lien de réinitialisation (même réponse si l'adresse est inconnue), security: [], responses: { '200': { description: OK } } }
+  /api/reset-password:
+    post: { tags: [Authentification], summary: Nouveau mot de passe avec le jeton reçu par e-mail, security: [], responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
+
+  /api/profile:
+    put: { tags: [Profil et notifications], summary: Modifier son profil, responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
+  /api/profile/password:
+    put: { tags: [Profil et notifications], summary: Changer son mot de passe (mot de passe actuel requis), responses: { '200': { description: OK } } }
+  /api/profile/preferences:
+    put: { tags: [Profil et notifications], summary: Thème et notifications par e-mail, responses: { '200': { description: OK } } }
+  /api/profile/photo:
+    post: { tags: [Profil et notifications], summary: Photo de la carte (JPG/PNG/WEBP, 2 Mo), responses: { '200': { description: OK } } }
+  /api/notifications:
+    get:
+      tags: [Profil et notifications]
+      summary: Historique des notifications
+      parameters: [{ name: filter, in: query, schema: { type: string, enum: [non_lues] } }, { $ref: '#/components/parameters/page' }]
+      responses: { '200': { description: OK } }
+  /api/notifications/unread-count:
+    get: { tags: [Profil et notifications], summary: Nombre de notifications non lues, responses: { '200': { description: OK } } }
+  /api/notifications/read-all:
+    post: { tags: [Profil et notifications], summary: Tout marquer comme lu, responses: { '200': { description: OK } } }
+  /api/notifications/{id}/read:
+    post:
+      tags: [Profil et notifications]
+      summary: Marquer une notification comme lue
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: OK } }
+
+  /api/me/dashboard:
+    get: { tags: [Espace adhérent], summary: Tableau de bord de l'adhérent, responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /api/me/loans:
+    get:
+      tags: [Espace adhérent]
+      summary: Mes emprunts
+      parameters: [{ name: status, in: query, schema: { type: string, enum: [actifs, historique] } }, { $ref: '#/components/parameters/page' }]
+      responses: { '200': { description: OK } }
+  /api/me/loans/{id}/extend:
+    post:
+      tags: [Espace adhérent]
+      summary: Demander une prolongation (accordée si les règles le permettent)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: Prolongation accordée }, '403': { $ref: '#/components/responses/Forbidden' }, '422': { description: Refusée (motif dans errors.loan) } }
+  /api/me/reservations:
+    get: { tags: [Espace adhérent], summary: Mes réservations (avec position dans la file), responses: { '200': { description: OK } } }
+    post:
+      tags: [Espace adhérent]
+      summary: Réserver un livre
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [book_id], properties: { book_id: { type: integer } } } } } }
+      responses: { '201': { description: Réservation en attente de validation }, '422': { $ref: '#/components/responses/Validation' } }
+  /api/me/reservations/{id}/cancel:
+    post: { tags: [Espace adhérent], summary: Annuler ma réservation, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/me/penalties:
+    get: { tags: [Espace adhérent], summary: Mes pénalités et paiements, responses: { '200': { description: OK } } }
+  /api/me/favorites:
+    get: { tags: [Espace adhérent], summary: Mes favoris, responses: { '200': { description: OK } } }
+  /api/me/favorites/{id}:
+    post: { tags: [Espace adhérent], summary: Ajouter / retirer un livre des favoris, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/me/card:
+    get: { tags: [Espace adhérent], summary: Données de la carte d'adhérent numérique, responses: { '200': { description: OK } } }
+
+  /api/staff/dashboard:
+    get: { tags: [Personnel — circulation], summary: Poste de prêt (emprunts/retours du jour, retards, réservations), responses: { '200': { description: OK } } }
+  /api/staff/loans:
+    get:
+      tags: [Personnel — circulation]
+      summary: Liste des emprunts
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [ouverts, en_cours, en_retard, retourne, perdu] } }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - { name: sort, in: query, schema: { type: string, enum: [due] } }
+        - $ref: '#/components/parameters/page'
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Personnel — circulation]
+      summary: Enregistrer un emprunt (vérifie adhésion, limite, pénalités ; transaction + verrou sur l'exemplaire)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [member_id, book_copy_id], properties: { member_id: { type: integer }, book_copy_id: { type: integer } } } } }
+      responses:
+        '201': { description: Emprunt créé, content: { application/json: { schema: { type: object, properties: { message: { type: string }, loan: { $ref: '#/components/schemas/Loan' } } } } } }
+        '422': { $ref: '#/components/responses/Validation' }
+  /api/staff/loans/{id}:
+    get: { tags: [Personnel — circulation], summary: Détail d'un emprunt (reçu), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/loans/{id}/return:
+    post:
+      tags: [Personnel — circulation]
+      summary: Retour (calcul du retard et de la pénalité, état de l'exemplaire, file de réservations)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [condition], properties: { condition: { type: string, enum: [neuf, bon, moyen, abime] }, maintenance: { type: boolean } } } } }
+      responses: { '200': { description: Retour enregistré }, '422': { description: Déjà retourné } }
+  /api/staff/loans/{id}/lost:
+    post: { tags: [Personnel — circulation], summary: Déclarer l'exemplaire perdu (frais de remplacement), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/loans/{id}/extend:
+    post: { tags: [Personnel — circulation], summary: Prolonger un emprunt, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK }, '422': { description: Refusée } } }
+  /api/staff/copies/lookup:
+    get:
+      tags: [Personnel — circulation]
+      summary: Rechercher un exemplaire par code-barres, QR code ou numéro d'inventaire
+      parameters: [{ name: code, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK }, '404': { description: Aucun exemplaire } }
+  /api/staff/reservations:
+    get:
+      tags: [Personnel — circulation]
+      summary: Réservations (file chronologique)
+      parameters: [{ name: status, in: query, schema: { type: string } }, { $ref: '#/components/parameters/q' }, { $ref: '#/components/parameters/page' }]
+      responses: { '200': { description: OK } }
+    post: { tags: [Personnel — circulation], summary: Réserver pour un adhérent (validée directement), responses: { '201': { description: OK } } }
+  /api/staff/reservations/{id}/confirm:
+    post: { tags: [Personnel — circulation], summary: Valider une réservation, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/reservations/{id}/cancel:
+    post:
+      tags: [Personnel — circulation]
+      summary: Annuler une réservation (motif obligatoire)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses: { '200': { description: OK } }
+  /api/staff/penalties:
+    get:
+      tags: [Personnel — circulation]
+      summary: Pénalités (+ totaux impayé / encaissé)
+      parameters: [{ name: status, in: query, schema: { type: string, enum: [a_regler, impayee, partielle, payee, annulee] } }, { $ref: '#/components/parameters/q' }]
+      responses: { '200': { description: OK } }
+  /api/staff/penalties/{id}/pay:
+    post:
+      tags: [Personnel — circulation]
+      summary: Enregistrer un paiement (complet ou partiel)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [amount, method], properties: { amount: { type: number }, method: { type: string, enum: [especes, carte, virement] } } } } }
+      responses: { '201': { description: Paiement enregistré, content: { application/json: { schema: { type: object, properties: { payment: { $ref: '#/components/schemas/Payment' } } } } } }, '422': { $ref: '#/components/responses/Validation' } }
+  /api/staff/penalties/{id}/cancel:
+    post:
+      tags: [Personnel — circulation]
+      summary: Annuler une pénalité (ADMINISTRATEUR uniquement, motif obligatoire, journalisé)
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string, minLength: 5 } } } } } }
+      responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Forbidden' } }
+  /api/staff/payments/{id}:
+    get: { tags: [Personnel — circulation], summary: Reçu de paiement, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/reports/{type}:
+    get:
+      tags: [Personnel — circulation]
+      summary: Rapports (JSON, PDF ou Excel). « penalites » et « paiements » réservés à l'administrateur.
+      parameters:
+        - { name: type, in: path, required: true, schema: { type: string, enum: [emprunts, retours, retards, inventaire, adherents, reservations, penalites, paiements, livres_populaires, categories_actives] } }
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - { name: format, in: query, schema: { type: string, enum: [json, pdf, xlsx] } }
+      responses: { '200': { description: Rapport ou fichier }, '403': { $ref: '#/components/responses/Forbidden' } }
+
+  /api/staff/members:
+    get:
+      tags: [Personnel — adhérents et catalogue]
+      summary: Adhérents
+      parameters: [{ $ref: '#/components/parameters/q' }, { name: status, in: query, schema: { type: string, enum: [actif, expire, suspendu] } }, { name: sort, in: query, schema: { type: string, enum: [recent, name, expiration] } }, { $ref: '#/components/parameters/page' }]
+      responses: { '200': { description: OK } }
+    post: { tags: [Personnel — adhérents et catalogue], summary: Inscrire un adhérent (un lien pour choisir le mot de passe lui est envoyé), responses: { '201': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
+  /api/staff/members/{id}:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Fiche adhérent (emprunts, réservations, pénalités, abonnements), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+    put: { tags: [Personnel — adhérents et catalogue], summary: Modifier un adhérent, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/members/{id}/renew:
+    post: { tags: [Personnel — adhérents et catalogue], summary: Renouveler l'adhésion, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/members/{id}/toggle-status:
+    post: { tags: [Personnel — adhérents et catalogue], summary: Activer / suspendre le compte, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/members/{id}/eligibility:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Vérifier si l'adhérent peut emprunter, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/books:
+    get:
+      tags: [Personnel — adhérents et catalogue]
+      summary: Livres (y compris archivés)
+      parameters: [{ $ref: '#/components/parameters/q' }, { name: archived, in: query, schema: { type: string, enum: [oui, tous] } }, { $ref: '#/components/parameters/page' }]
+      responses: { '200': { description: OK } }
+  /api/staff/books/export:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Export CSV du catalogue, responses: { '200': { description: Fichier CSV } } }
+  /api/staff/books/check-isbn:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Détection des doublons d'ISBN, parameters: [{ name: isbn, in: query, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+  /api/staff/books/{id}:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Livre + exemplaires + historique des emprunts, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/staff/books/{id}/available-copies:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Exemplaires disponibles ou réservés, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+
+  /api/admin/dashboard:
+    get: { tags: [Administration], summary: Statistiques et graphiques (requêtes réelles), responses: { '200': { description: OK }, '403': { $ref: '#/components/responses/Forbidden' } } }
+  /api/admin/books:
+    post: { tags: [Administration], summary: Ajouter un livre (multipart, couverture facultative), responses: { '201': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
+  /api/admin/books/import:
+    post: { tags: [Administration], summary: Import CSV (ISBN existants ignorés), responses: { '200': { description: OK } } }
+  /api/admin/books/{id}:
+    post: { tags: [Administration], summary: Modifier un livre (multipart), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+    delete: { tags: [Administration], summary: Supprimer un livre sans exemplaire, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK }, '422': { description: Possède des exemplaires } } }
+  /api/admin/books/{id}/toggle-archive:
+    post: { tags: [Administration], summary: Archiver / réactiver, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/admin/books/{id}/copies:
+    post: { tags: [Administration], summary: Ajouter des exemplaires (codes générés), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '201': { description: OK } } }
+  /api/admin/copies/{id}:
+    put: { tags: [Administration], summary: Modifier un exemplaire (état, emplacement, statut), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+    delete: { tags: [Administration], summary: Supprimer un exemplaire jamais emprunté, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/admin/references/{type}:
+    get:
+      tags: [Administration]
+      summary: Auteurs, catégories ou éditeurs
+      parameters: [{ name: type, in: path, required: true, schema: { type: string, enum: [authors, categories, publishers] } }]
+      responses: { '200': { description: OK } }
+    post:
+      tags: [Administration]
+      summary: Ajouter un auteur / une catégorie / un éditeur
+      parameters: [{ name: type, in: path, required: true, schema: { type: string, enum: [authors, categories, publishers] } }]
+      responses: { '201': { description: OK } }
+  /api/admin/members/{id}:
+    delete: { tags: [Administration], summary: Supprimer un adhérent sans historique, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
+  /api/admin/subscriptions:
+    get: { tags: [Administration], summary: Abonnements (inscriptions, renouvellements), responses: { '200': { description: OK } } }
+  /api/admin/staff:
+    get: { tags: [Administration], summary: Comptes du personnel, responses: { '200': { description: OK } } }
+    post: { tags: [Administration], summary: Créer un compte bibliothécaire ou administrateur, responses: { '201': { description: OK } } }
+  /api/admin/settings:
+    get: { tags: [Administration], summary: Tous les paramètres, responses: { '200': { description: OK } } }
+    put: { tags: [Administration], summary: Modifier les paramètres (appliqués immédiatement), responses: { '200': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
+  /api/admin/settings/logo:
+    post: { tags: [Administration], summary: Logo de la bibliothèque, responses: { '200': { description: OK } } }
+  /api/admin/activity-logs:
+    get:
+      tags: [Administration]
+      summary: Journal d'activité (audit)
+      parameters: [{ $ref: '#/components/parameters/q' }, { name: action, in: query, schema: { type: string } }, { $ref: '#/components/parameters/from' }, { $ref: '#/components/parameters/to' }]
+      responses: { '200': { description: OK } }

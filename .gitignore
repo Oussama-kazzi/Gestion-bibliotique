@@ -1,0 +1,9 @@
+# Secrets et fichiers locaux (filet de sécurité pour tout le dépôt)
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/
+*.log
+.DS_Store
+Thumbs.db
