@@ -4,11 +4,11 @@ import { CodeInput } from '../../components/Scanner'
 import { ButtonLink } from '../../components/ui/Button'
 import { Card, PageHeader, StatCard } from '../../components/ui/Card'
 import { Badge, EmptyState, ErrorState, PageSkeleton } from '../../components/ui/Feedback'
-import { api } from '../../lib/api'
 import { formatDate, memberStatus, reservationStatus } from '../../lib/format'
 import { useApi, useDocumentTitle } from '../../lib/hooks'
+import { resolveScannedCode } from '../../lib/scan'
 import { useToast } from '../../lib/toast'
-import type { BookCopy, Loan, Member, Reservation } from '../../lib/types'
+import type { Loan, Member, Reservation } from '../../lib/types'
 import { useBase } from './common'
 
 interface LibrarianData {
@@ -29,11 +29,12 @@ export function LibrarianDashboard() {
   const toast = useToast()
   const { data, loading, error, reload } = useApi<LibrarianData>('/staff/dashboard')
 
-  // Scan rapide : un exemplaire emprunté -> écran de retour ; sinon -> nouvel emprunt
+  // Scan rapide : un exemplaire emprunté -> écran de retour ; un exemplaire libre ou une carte d'adhérent -> nouvel emprunt
   const onCode = async (code: string) => {
     try {
-      const res = await api.get<{ copy: BookCopy }>(`/staff/copies/lookup?code=${encodeURIComponent(code)}`)
-      navigate(res.copy.status === 'emprunte' ? `${base}/retours?code=${encodeURIComponent(code)}` : `${base}/emprunts/nouveau?code=${encodeURIComponent(code)}`)
+      const res = await resolveScannedCode(code)
+      const toReturn = res.kind === 'copy' && res.copy.status === 'emprunte'
+      navigate(`${base}/${toReturn ? 'retours' : 'emprunts/nouveau'}?code=${encodeURIComponent(code)}`)
     } catch (e) { toast.error(e) }
   }
 

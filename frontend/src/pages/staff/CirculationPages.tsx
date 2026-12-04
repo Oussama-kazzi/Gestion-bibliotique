@@ -1,5 +1,5 @@
 import { BookMarked, CalendarPlus, CircleCheck, FileText, PackageX, Undo2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { BookCover } from '../../components/BookCover'
 import { CodeInput } from '../../components/Scanner'
@@ -14,6 +14,7 @@ import { ApiError, api, query } from '../../lib/api'
 import { authorsOf, conditionLabel, copyStatus, formatDate, formatMoney, loanStatus } from '../../lib/format'
 import { useApi, useDebounce, useDocumentTitle } from '../../lib/hooks'
 import { useSettings } from '../../lib/settings'
+import { resolveScannedCode } from '../../lib/scan'
 import { useToast } from '../../lib/toast'
 import type { Book, BookCopy, Loan, Member, Paginated, Reservation } from '../../lib/types'
 import { Receipt, ReceiptLine, useBase } from './common'
@@ -41,31 +42,43 @@ export function NewLoanPage() {
     if (member) api.get<Eligibility>(`/staff/members/${member.id}/eligibility`).then(setEligibility).catch(toast.error)
   }, [member, toast])
 
-  // 2. Livre choisi : liste de ses exemplaires disponibles (ou réservés)
+  // 2. Livre choisi : liste de ses exemplaires disponibles (ou réservés).
+  // Si un exemplaire précis a été scanné (ou choisi via une réservation), c'est lui qui reste sélectionné.
+  const wantedCopy = useRef<BookCopy | null>(null)
+  const chooseCopy = (c: BookCopy) => { wantedCopy.current = c; setBook(c.book ?? null) }
   useEffect(() => {
     setCopies([])
     setCopy(null)
     if (book) api.get<BookCopy[]>(`/staff/books/${book.id}/available-copies`).then((list) => {
+      const wanted = wantedCopy.current
+      wantedCopy.current = null
       setCopies(list)
-      setCopy(list.find((c) => c.status === 'disponible') ?? null)
+      setCopy(list.find((c) => c.id === wanted?.id) ?? list.find((c) => c.status === 'disponible') ?? null)
     }).catch(toast.error)
   }, [book, toast])
 
+  // Code scanné : carte d'adhérent -> étape 1 ; exemplaire -> étape 2
   const lookup = useCallback(async (code: string) => {
     try {
-      const res = await api.get<{ copy: BookCopy }>(`/staff/copies/lookup?code=${encodeURIComponent(code)}`)
+      const res = await resolveScannedCode(code)
+      if (res.kind === 'member') {
+        setMember(res.member)
+        toast.success(`Adhérent sélectionné : ${res.member.full_name}`)
+        return
+      }
       if (!['disponible', 'reserve'].includes(res.copy.status)) {
         toast.error(`Cet exemplaire est ${copyStatus[res.copy.status].label.toLowerCase()}.`)
         return
       }
-      setBook(res.copy.book ?? null)
-      setTimeout(() => setCopy(res.copy), 50)
+      chooseCopy(res.copy)
     } catch (e) { toast.error(e) }
   }, [toast])
 
+  // Code reçu dans l'adresse (depuis le tableau de bord) : traité une seule fois
+  const handledCode = useRef<string | null>(null)
   useEffect(() => {
     const code = params.get('code')
-    if (code) lookup(code)
+    if (code && handledCode.current !== code) { handledCode.current = code; lookup(code) }
   }, [params, lookup])
 
   const dueDate = new Date(Date.now() + settings.loan_duration_days * 86400000).toISOString().slice(0, 10)
@@ -114,7 +127,7 @@ export function NewLoanPage() {
                 {eligibility.ready_reservations.map((r) => (
                   <Alert key={r.id} tone="info" title="Réservation à retirer">
                     « {r.book?.title} » — exemplaire {r.copy?.inventory_number}.{' '}
-                    <button className="font-medium underline" onClick={() => { setBook(r.book as Book); setTimeout(() => r.copy && setCopy(r.copy), 50) }}>Sélectionner</button>
+                    <button className="font-medium underline" onClick={() => r.copy && chooseCopy({ ...r.copy, book: r.book })}>Sélectionner</button>
                   </Alert>
                 ))}
               </div>
@@ -185,10 +198,17 @@ export function ReturnsPage() {
   const debounced = useDebounce(search)
   const openLoans = useApi<Paginated<Loan>>(`/staff/loans${query({ status: 'ouverts', q: debounced, sort: 'due', per_page: 8 })}`)
 
+  // Code scanné : exemplaire -> son emprunt en cours ; carte d'adhérent -> liste filtrée sur ses emprunts en cours
   const lookup = useCallback(async (code: string) => {
     setDone(null)
     try {
-      const res = await api.get<{ copy: BookCopy & { active_loan: Loan | null } }>(`/staff/copies/lookup?code=${encodeURIComponent(code)}`)
+      const res = await resolveScannedCode(code)
+      if (res.kind === 'member') {
+        setLoan(null)
+        setSearch(res.member.membership_number)
+        toast.info(`Emprunts en cours de ${res.member.full_name} : choisissez le livre rendu dans la liste ci-dessous.`)
+        return
+      }
       if (!res.copy.active_loan) {
         toast.error("Cet exemplaire n'est pas emprunté actuellement.")
         return
@@ -199,9 +219,10 @@ export function ReturnsPage() {
     } catch (e) { toast.error(e) }
   }, [toast])
 
+  const handledCode = useRef<string | null>(null)
   useEffect(() => {
     const code = params.get('code')
-    if (code) { lookup(code); setParams({}, { replace: true }) }
+    if (code && handledCode.current !== code) { handledCode.current = code; lookup(code); setParams({}, { replace: true }) }
   }, [params, setParams, lookup])
 
   const selectLoan = async (id: number) => {

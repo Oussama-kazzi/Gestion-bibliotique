@@ -25,6 +25,12 @@ export function Combobox<T>({ label, value, onChange, fetchUrl, getKey, getLabel
   const [items, setItems] = useState<T[]>([])
   const [loading, setLoading] = useState(false)
   const [active, setActive] = useState(0)
+  // Valeur choisie de l'extérieur (ex. carte d'adhérent scannée) : on referme la liste pour afficher le choix
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
+    if (value) setOpen(false)
+  }
   const debounced = useDebounce(search, 250)
   const box = useRef<HTMLDivElement>(null)
 

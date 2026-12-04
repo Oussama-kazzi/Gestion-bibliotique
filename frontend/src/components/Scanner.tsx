@@ -142,7 +142,7 @@ function CameraScanner({ onClose, onDetected }: { onClose: () => void; onDetecte
         <>
           <video ref={video} className="aspect-video w-full rounded-lg bg-black" muted playsInline autoPlay />
           <p className="mt-2 text-sm text-ink-3" aria-live="polite">
-            {ready ? "Placez le code-barres ou le QR code de l'exemplaire devant la caméra." : 'Démarrage de la caméra…'}
+            {ready ? "Placez le code-barres ou le QR code de l'exemplaire (ou la carte d'adhérent) devant la caméra." : 'Démarrage de la caméra…'}
           </p>
         </>
       )}
