@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Diagramme de classes — Dar Lektab</title>
+<desc id="d">Classes du domaine (modèles Laravel), attributs principaux, méthodes, associations, compositions et multiplicités.</desc>
+<defs>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#56665F" stroke-width="1.6"/></marker>
+<marker id="gen" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L19,10 L1,19 Z" fill="#FFFFFF" stroke="#183D32" stroke-width="1.6"/></marker>
+<marker id="comp" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,7 L12,1 L23,7 L12,13 Z" fill="#183D32" stroke="#183D32" stroke-width="1.2"/></marker>
+</defs>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<path d="M163.0,139.5 L163.0,272.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M306.0,320.4 L387.6,320.4" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M105.8,492.0 L105.8,590.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M248.8,492.0 L248.8,556.0 L454.6,556.0 L454.6,590.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M454.6,272.0 L454.6,152.0" fill="none" stroke="#56665F" stroke-width="1.7" marker-start="url(#comp)"/>
+<path d="M655.6,332.1 L737.2,332.1" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1109.8,152.0 L1109.8,214.0 L543.0,214.0 L543.0,272.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M618.1,272.0 L618.1,244.0 L1437.7,244.0 L1437.7,272.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1230.8,152.0 L1230.8,272.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1322.8,80.5 L1552.0,80.5 L1552.0,272.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M999.2,332.1 L1080.8,332.1" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1404.4,309.6 L1322.8,309.6" fill="none" stroke="#56665F" stroke-width="1.7" marker-start="url(#comp)"/>
+<path d="M868.2,512.5 L868.2,590.0" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M999.2,478.8 L1153.4,478.8 L1153.4,590.0" fill="none" stroke="#56665F" stroke-width="1.7" marker-start="url(#comp)"/>
+<path d="M655.6,483.6 L696.4,483.6 L696.4,629.4 L737.2,629.4" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M655.6,718.9 L737.2,718.9" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1642.4,282.5 L1724.0,282.5" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1642.4,398.5 L1724.0,398.5" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<path d="M1642.4,514.5 L1724.0,514.5" fill="none" stroke="#56665F" stroke-width="1.7"/>
+<rect x="1682" y="834" width="218" height="150" rx="8" fill="#FAFBFA" stroke="#D5DED9"/>
+<path d="M1768,860 L1698,860" stroke="#56665F" stroke-width="1.7" marker-start="url(#comp)"/>
+<path d="M1698,892 L1768,892" stroke="#56665F" stroke-width="1.7"/>
+<rect x="20" y="22" width="286" height="117.5" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M20,56 V30 a8,8 0 0 1 8,-8 H298 a8,8 0 0 1 8,8 V56 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="163.0" y="45.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Rôle</text>
+<text x="31.0" y="78.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nom : Texte</text>
+<text x="31.0" y="99.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">libellé : Texte</text>
+<line x1="20" y1="108.0" x2="306" y2="108.0" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="31.0" y="127.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">idPour(nom) : Entier</text>
+<line x1="31" y1="130.5" x2="166.45449999999997" y2="130.5" stroke="#1E2A25" stroke-width="1"/>
+<rect x="387.6" y="22" width="268" height="130.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M387.6,56 V30 a8,8 0 0 1 8,-8 H647.6 a8,8 0 0 1 8,8 V56 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="521.6" y="45.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Abonnement</text>
+<text x="398.6" y="78.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">type : Texte</text>
+<text x="398.6" y="99.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">début : Date</text>
+<text x="398.6" y="119.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">fin : Date</text>
+<text x="398.6" y="140.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">montant : Décimal</text>
+<rect x="1080.8000000000002" y="22" width="242" height="130.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1080.8000000000002,56 V30 a8,8 0 0 1 8,-8 H1314.8000000000002 a8,8 0 0 1 8,8 V56 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1201.8" y="45.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Réservation</text>
+<text x="1091.8" y="78.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateRéservation : DateHeure</text>
+<text x="1091.8" y="99.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateDisponibilité : DateHeure</text>
+<text x="1091.8" y="119.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateLimiteRetrait : DateHeure</text>
+<text x="1091.8" y="140.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">statut : StatutRéservation</text>
+<rect x="20" y="272" width="286" height="220.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M20,306 V280 a8,8 0 0 1 8,-8 H298 a8,8 0 0 1 8,8 V306 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="163.0" y="295.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Utilisateur</text>
+<text x="31.0" y="328.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nom : Texte</text>
+<text x="31.0" y="349.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">email : Texte</text>
+<text x="31.0" y="369.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">téléphone : Texte</text>
+<text x="31.0" y="390.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">- motDePasse : Texte</text>
+<text x="31.0" y="410.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">estActif : Booléen</text>
+<text x="31.0" y="431.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">notificationsEmail : Booléen</text>
+<line x1="20" y1="440.0" x2="306" y2="440.0" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="31.0" y="459.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">aLeRôle(rôles) : Booléen</text>
+<text x="31.0" y="480.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">estPersonnel() : Booléen</text>
+<rect x="387.6" y="272" width="268" height="240.5" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M387.6,306 V280 a8,8 0 0 1 8,-8 H647.6 a8,8 0 0 1 8,8 V306 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="521.6" y="295.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Adhérent</text>
+<text x="398.6" y="328.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">numéroAdhérent : Texte</text>
+<text x="398.6" y="349.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">prénom : Texte</text>
+<text x="398.6" y="369.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nom : Texte</text>
+<text x="398.6" y="390.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateInscription : Date</text>
+<text x="398.6" y="410.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateExpiration : Date</text>
+<text x="398.6" y="431.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">statut : StatutAdhérent</text>
+<line x1="387.6" y1="440.0" x2="655.6" y2="440.0" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="398.6" y="459.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nomComplet() : Texte</text>
+<text x="398.6" y="480.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">estValide() : Booléen</text>
+<text x="398.6" y="500.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">pénalitésImpayées() : Décimal</text>
+<rect x="737.2" y="272" width="262" height="240.5" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M737.2,306 V280 a8,8 0 0 1 8,-8 H991.2 a8,8 0 0 1 8,8 V306 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="868.2" y="295.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Emprunt</text>
+<text x="748.2" y="328.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateEmprunt : DateHeure</text>
+<text x="748.2" y="349.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateÉchéance : Date</text>
+<text x="748.2" y="369.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateRetour : DateHeure</text>
+<text x="748.2" y="390.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">statut : StatutEmprunt</text>
+<text x="748.2" y="410.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">tauxPénalitéJour : Décimal</text>
+<text x="748.2" y="431.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nbProlongations : Entier</text>
+<line x1="737.2" y1="440.0" x2="999.2" y2="440.0" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="748.2" y="459.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">estOuvert() : Booléen</text>
+<text x="748.2" y="480.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">joursDeRetard() : Entier</text>
+<text x="748.2" y="500.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">pénalitéEstimée() : Décimal</text>
+<rect x="1080.8000000000002" y="272" width="242" height="150.5" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1080.8000000000002,306 V280 a8,8 0 0 1 8,-8 H1314.8000000000002 a8,8 0 0 1 8,8 V306 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1201.8" y="295.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Exemplaire</text>
+<text x="1091.8" y="328.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">numéroInventaire : Texte</text>
+<text x="1091.8" y="349.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">codeBarres : Texte</text>
+<text x="1091.8" y="369.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">état : Texte</text>
+<text x="1091.8" y="390.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">dateAcquisition : Date</text>
+<text x="1091.8" y="410.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">statut : StatutExemplaire</text>
+<rect x="1404.4" y="272" width="238" height="220.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1404.4,306 V280 a8,8 0 0 1 8,-8 H1634.4 a8,8 0 0 1 8,8 V306 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1523.4" y="295.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Livre</text>
+<text x="1415.4" y="328.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">titre : Texte</text>
+<text x="1415.4" y="349.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">isbn : Texte</text>
+<text x="1415.4" y="369.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">langue : Texte</text>
+<text x="1415.4" y="390.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">datePublication : Date</text>
+<text x="1415.4" y="410.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">pages : Entier</text>
+<text x="1415.4" y="431.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">emplacement : Texte</text>
+<text x="1415.4" y="451.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">estArchivé : Booléen</text>
+<line x1="1404.4" y1="460.5" x2="1642.4" y2="460.5" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="1415.4" y="480.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">urlCouverture() : Texte</text>
+<rect x="1724.0" y="238" width="176" height="89.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1724.0,272 V246 a8,8 0 0 1 8,-8 H1892.0 a8,8 0 0 1 8,8 V272 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1812.0" y="261.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Auteur</text>
+<text x="1735.0" y="294.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nom : Texte</text>
+<text x="1735.0" y="315.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">biographie : Texte</text>
+<rect x="1724.0" y="354" width="176" height="89.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1724.0,388 V362 a8,8 0 0 1 8,-8 H1892.0 a8,8 0 0 1 8,8 V388 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1812.0" y="377.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Catégorie</text>
+<text x="1735.0" y="410.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nom : Texte</text>
+<text x="1735.0" y="431.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">description : Texte</text>
+<rect x="1724.0" y="470" width="176" height="89.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1724.0,504 V478 a8,8 0 0 1 8,-8 H1892.0 a8,8 0 0 1 8,8 V504 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1812.0" y="493.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Éditeur</text>
+<text x="1735.0" y="526.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nom : Texte</text>
+<text x="1735.0" y="547.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">pays : Texte</text>
+<rect x="20" y="590" width="286" height="138.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M20,624 V598 a8,8 0 0 1 8,-8 H298 a8,8 0 0 1 8,8 V624 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="163.0" y="613.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">JournalActivité</text>
+<text x="31.0" y="646.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">action : Texte</text>
+<text x="31.0" y="667.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">description : Texte</text>
+<text x="31.0" y="687.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">adresseIP : Texte</text>
+<line x1="20" y1="696.5" x2="306" y2="696.5" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="31.0" y="716.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">enregistrer(action, description, sujet)</text>
+<line x1="31" y1="719.0" x2="291.30699999999996" y2="719.0" stroke="#1E2A25" stroke-width="1"/>
+<rect x="387.6" y="590" width="268" height="130.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M387.6,624 V598 a8,8 0 0 1 8,-8 H647.6 a8,8 0 0 1 8,8 V624 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="521.6" y="613.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Paiement</text>
+<text x="398.6" y="646.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">montant : Décimal</text>
+<text x="398.6" y="667.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">méthode : Texte</text>
+<text x="398.6" y="687.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">référence : Texte</text>
+<text x="398.6" y="708.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">datePaiement : DateHeure</text>
+<rect x="737.2" y="590" width="262" height="179.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M737.2,624 V598 a8,8 0 0 1 8,-8 H991.2 a8,8 0 0 1 8,8 V624 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="868.2" y="613.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Pénalité</text>
+<text x="748.2" y="646.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">type : Texte</text>
+<text x="748.2" y="667.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">joursDeRetard : Entier</text>
+<text x="748.2" y="687.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">montant : Décimal</text>
+<text x="748.2" y="708.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">montantPayé : Décimal</text>
+<text x="748.2" y="728.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">statut : StatutPénalité</text>
+<line x1="737.2" y1="737.5" x2="999.2" y2="737.5" stroke="#2E6B57" stroke-width="1.2"/>
+<text x="748.2" y="757.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">montantRestant() : Décimal</text>
+<rect x="1080.8000000000002" y="590" width="242" height="130.0" rx="8" fill="#FFFFFF" stroke="#2E6B57" stroke-width="1.6"/>
+<path d="M1080.8000000000002,624 V598 a8,8 0 0 1 8,-8 H1314.8000000000002 a8,8 0 0 1 8,8 V624 Z" fill="#E3EEE9" stroke="#2E6B57" stroke-width="1.6"/>
+<text x="1201.8" y="613.0" font-size="17.5" font-weight="bold" font-style="normal" fill="#183D32" text-anchor="middle">Prolongation</text>
+<text x="1091.8" y="646.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">ancienneÉchéance : Date</text>
+<text x="1091.8" y="667.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">nouvelleÉchéance : Date</text>
+<text x="1091.8" y="687.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">statut : Texte</text>
+<text x="1091.8" y="708.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">motif : Texte</text>
+<rect x="20.0" y="832" width="214" height="105.0" rx="8" fill="#FFFFFF" stroke="#9C8455" stroke-width="1.6"/>
+<path d="M20.0,882 V840 a8,8 0 0 1 8,-8 H226.0 a8,8 0 0 1 8,8 V882 Z" fill="#F3EEE2" stroke="#9C8455" stroke-width="1.6"/>
+<text x="127.0" y="851.0" font-size="13" font-weight="normal" font-style="italic" fill="#5B6B64" text-anchor="middle">«énumération»</text>
+<text x="127.0" y="872.0" font-size="16.5" font-weight="bold" font-style="normal" fill="#6B5530" text-anchor="middle">StatutAdhérent</text>
+<text x="31.0" y="904.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">actif</text>
+<text x="31.0" y="925.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">suspendu</text>
+<rect x="379.0" y="832" width="214" height="187.0" rx="8" fill="#FFFFFF" stroke="#9C8455" stroke-width="1.6"/>
+<path d="M379.0,882 V840 a8,8 0 0 1 8,-8 H585.0 a8,8 0 0 1 8,8 V882 Z" fill="#F3EEE2" stroke="#9C8455" stroke-width="1.6"/>
+<text x="486.0" y="851.0" font-size="13" font-weight="normal" font-style="italic" fill="#5B6B64" text-anchor="middle">«énumération»</text>
+<text x="486.0" y="872.0" font-size="16.5" font-weight="bold" font-style="normal" fill="#6B5530" text-anchor="middle">StatutExemplaire</text>
+<text x="390.0" y="904.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">disponible</text>
+<text x="390.0" y="925.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">emprunte</text>
+<text x="390.0" y="945.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">reserve</text>
+<text x="390.0" y="966.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">maintenance</text>
+<text x="390.0" y="986.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">perdu</text>
+<text x="390.0" y="1007.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">archive</text>
+<rect x="738.0" y="832" width="214" height="146.0" rx="8" fill="#FFFFFF" stroke="#9C8455" stroke-width="1.6"/>
+<path d="M738.0,882 V840 a8,8 0 0 1 8,-8 H944.0 a8,8 0 0 1 8,8 V882 Z" fill="#F3EEE2" stroke="#9C8455" stroke-width="1.6"/>
+<text x="845.0" y="851.0" font-size="13" font-weight="normal" font-style="italic" fill="#5B6B64" text-anchor="middle">«énumération»</text>
+<text x="845.0" y="872.0" font-size="16.5" font-weight="bold" font-style="normal" fill="#6B5530" text-anchor="middle">StatutEmprunt</text>
+<text x="749.0" y="904.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">en_cours</text>
+<text x="749.0" y="925.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">en_retard</text>
+<text x="749.0" y="945.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">retourne</text>
+<text x="749.0" y="966.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">perdu</text>
+<rect x="1097.0" y="832" width="214" height="187.0" rx="8" fill="#FFFFFF" stroke="#9C8455" stroke-width="1.6"/>
+<path d="M1097.0,882 V840 a8,8 0 0 1 8,-8 H1303.0 a8,8 0 0 1 8,8 V882 Z" fill="#F3EEE2" stroke="#9C8455" stroke-width="1.6"/>
+<text x="1204.0" y="851.0" font-size="13" font-weight="normal" font-style="italic" fill="#5B6B64" text-anchor="middle">«énumération»</text>
+<text x="1204.0" y="872.0" font-size="16.5" font-weight="bold" font-style="normal" fill="#6B5530" text-anchor="middle">StatutRéservation</text>
+<text x="1108.0" y="904.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">en_attente</text>
+<text x="1108.0" y="925.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">confirmee</text>
+<text x="1108.0" y="945.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">disponible</text>
+<text x="1108.0" y="966.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">annulee</text>
+<text x="1108.0" y="986.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">expiree</text>
+<text x="1108.0" y="1007.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">terminee</text>
+<rect x="1456.0" y="832" width="214" height="146.0" rx="8" fill="#FFFFFF" stroke="#9C8455" stroke-width="1.6"/>
+<path d="M1456.0,882 V840 a8,8 0 0 1 8,-8 H1662.0 a8,8 0 0 1 8,8 V882 Z" fill="#F3EEE2" stroke="#9C8455" stroke-width="1.6"/>
+<text x="1563.0" y="851.0" font-size="13" font-weight="normal" font-style="italic" fill="#5B6B64" text-anchor="middle">«énumération»</text>
+<text x="1563.0" y="872.0" font-size="16.5" font-weight="bold" font-style="normal" fill="#6B5530" text-anchor="middle">StatutPénalité</text>
+<text x="1467.0" y="904.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">impayee</text>
+<text x="1467.0" y="925.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">partielle</text>
+<text x="1467.0" y="945.5" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">payee</text>
+<text x="1467.0" y="966.0" font-size="15" font-weight="normal" font-style="normal" fill="#1E2A25" text-anchor="start">annulee</text>
+<text x="171.0" y="158.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="171.0" y="264.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="154.0" y="210.8" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="end">attribue</text>
+<text x="312.0" y="313.4" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="381.6" y="311.4" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">0..1</text>
+<text x="346.8" y="339.4" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">possède</text>
+<text x="113.8" y="511.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..1</text>
+<text x="113.8" y="582.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="96.8" y="546.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="end">auteur</text>
+<text x="256.8" y="511.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..1</text>
+<text x="462.6" y="582.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="351.7" y="548.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">encaisse</text>
+<text x="470.6" y="246.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="462.6" y="171.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="661.6" y="325.1" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="731.2" y="323.1" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">0..*</text>
+<text x="696.4" y="351.1" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">emprunte</text>
+<text x="1117.8" y="171.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="535.0" y="264.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">1</text>
+<text x="826.4" y="206.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">réserve</text>
+<text x="626.1" y="264.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1445.7" y="264.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="868.2" y="263.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">favoris</text>
+<text x="1238.8" y="171.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1238.8" y="264.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..1</text>
+<text x="1239.8" y="217.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">mis de côté</text>
+<text x="1328.8" y="73.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1560.0" y="264.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="1437.4" y="72.5" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">concerne</text>
+<text x="1005.2" y="325.1" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1074.8" y="323.1" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">1</text>
+<text x="1040.0" y="351.1" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">porte sur</text>
+<text x="1328.8" y="302.6" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1374.4" y="300.6" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">1</text>
+<text x="1363.6" y="328.6" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">exemplaires</text>
+<text x="876.2" y="531.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..1</text>
+<text x="876.2" y="582.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..1</text>
+<text x="859.2" y="556.2" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="end">génère</text>
+<text x="1029.2" y="470.8" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="1161.4" y="582.0" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1161.4" y="544.4" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">prolongations</text>
+<text x="661.6" y="476.6" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">1</text>
+<text x="731.2" y="622.4" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">0..*</text>
+<text x="689.4" y="561.5" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="end">doit</text>
+<text x="661.6" y="711.9" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="731.2" y="711.9" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">1</text>
+<text x="696.4" y="737.9" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">règle</text>
+<text x="1648.4" y="275.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1718.0" y="275.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">1..*</text>
+<text x="1683.2" y="301.5" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">écrit par</text>
+<text x="1648.4" y="391.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1718.0" y="391.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">1</text>
+<text x="1683.2" y="417.5" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">classé dans</text>
+<text x="1648.4" y="507.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="start">0..*</text>
+<text x="1718.0" y="507.5" font-size="15" font-weight="bold" fill="#2E6B57" text-anchor="end">0..1</text>
+<text x="1683.2" y="533.5" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="middle">publié par</text>
+<text x="1778.0" y="865.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">composition</text>
+<text x="1778.0" y="897.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">association</text>
+<text x="1698.0" y="928.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">souligné : méthode de classe</text>
+<text x="1698.0" y="950.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">- : attribut privé</text>
+<text x="1698.0" y="972.0" font-size="14" font-style="italic" fill="#5B6B64" text-anchor="start">0..* : zéro ou plusieurs</text>
+</svg>

@@ -31,6 +31,8 @@ export default defineConfig({
         // Bibliothèques lourdes dans des fichiers séparés (chargement plus rapide)
         manualChunks(id: string) {
           if (id.includes('recharts') || id.includes('d3-')) return 'charts'
+          // Lecteur de codes (scan caméra) : chargé seulement quand on ouvre la caméra
+          if (id.includes('barcode-detector') || id.includes('zxing-wasm')) return 'scanner'
           if (id.includes('node_modules')) return 'vendor'
         },
       },

@@ -1,0 +1,202 @@
+@startuml diagramme-classes
+' =====================================================================
+' Diagramme de classes — Dar Lektab (gestion d'une bibliothèque)
+'
+' Sources dans le projet : modèles backend/app/Models (Eloquent), migrations backend/database/migrations
+' (colonnes, clés étrangères, colonnes enum « status »).
+' Noms traduits en français ; correspondance avec le code dans docs/uml/README.md.
+' Composition = suppression en cascade dans la base (cascadeOnDelete).
+'
+' Rendu : java -jar plantuml.jar -tsvg diagramme-classes.puml
+' Remarque : les fichiers diagramme-classes.svg / .png livrés ont le même contenu,
+' avec une mise en page 16:9 ajustée à la main.
+' =====================================================================
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam ArrowColor #56665F
+skinparam ArrowFontColor #5B6B64
+skinparam ArrowFontSize 13
+skinparam class {
+  BorderColor #2E6B57
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #E3EEE9
+  FontStyle bold
+  FontColor #183D32
+}
+skinparam class<<énumération>> {
+  BorderColor #9C8455
+  HeaderBackgroundColor #F3EEE2
+}
+hide circle
+hide empty members
+
+class "Rôle" as Role {
+  nom : Texte
+  libellé : Texte
+  {static} idPour(nom) : Entier
+}
+class Utilisateur {
+  nom : Texte
+  email : Texte
+  téléphone : Texte
+  - motDePasse : Texte
+  estActif : Booléen
+  notificationsEmail : Booléen
+  aLeRôle(rôles) : Booléen
+  estPersonnel() : Booléen
+}
+class "Adhérent" as Adherent {
+  numéroAdhérent : Texte
+  prénom : Texte
+  nom : Texte
+  dateInscription : Date
+  dateExpiration : Date
+  statut : StatutAdhérent
+  nomComplet() : Texte
+  estValide() : Booléen
+  pénalitésImpayées() : Décimal
+}
+class Abonnement {
+  type : Texte
+  début : Date
+  fin : Date
+  montant : Décimal
+}
+class Livre {
+  titre : Texte
+  isbn : Texte
+  langue : Texte
+  datePublication : Date
+  pages : Entier
+  emplacement : Texte
+  estArchivé : Booléen
+  urlCouverture() : Texte
+}
+class Exemplaire {
+  numéroInventaire : Texte
+  codeBarres : Texte
+  état : Texte
+  dateAcquisition : Date
+  statut : StatutExemplaire
+}
+class Auteur {
+  nom : Texte
+  biographie : Texte
+}
+class "Catégorie" as Categorie {
+  nom : Texte
+  description : Texte
+}
+class "Éditeur" as Editeur {
+  nom : Texte
+  pays : Texte
+}
+class Emprunt {
+  dateEmprunt : DateHeure
+  dateÉchéance : Date
+  dateRetour : DateHeure
+  statut : StatutEmprunt
+  tauxPénalitéJour : Décimal
+  nbProlongations : Entier
+  estOuvert() : Booléen
+  joursDeRetard() : Entier
+  pénalitéEstimée() : Décimal
+}
+class Prolongation {
+  ancienneÉchéance : Date
+  nouvelleÉchéance : Date
+  statut : Texte
+  motif : Texte
+}
+class "Réservation" as Reservation {
+  dateRéservation : DateHeure
+  dateDisponibilité : DateHeure
+  dateLimiteRetrait : DateHeure
+  statut : StatutRéservation
+}
+class "Pénalité" as Penalite {
+  type : Texte
+  joursDeRetard : Entier
+  montant : Décimal
+  montantPayé : Décimal
+  statut : StatutPénalité
+  montantRestant() : Décimal
+}
+class Paiement {
+  montant : Décimal
+  méthode : Texte
+  référence : Texte
+  datePaiement : DateHeure
+}
+class "JournalActivité" as Journal {
+  action : Texte
+  description : Texte
+  adresseIP : Texte
+  {static} enregistrer(action, description, sujet)
+}
+
+enum "StatutAdhérent" as E1 <<énumération>> {
+  actif
+  suspendu
+}
+enum "StatutExemplaire" as E2 <<énumération>> {
+  disponible
+  emprunte
+  reserve
+  maintenance
+  perdu
+  archive
+}
+enum "StatutEmprunt" as E3 <<énumération>> {
+  en_cours
+  en_retard
+  retourne
+  perdu
+}
+enum "StatutRéservation" as E4 <<énumération>> {
+  en_attente
+  confirmee
+  disponible
+  annulee
+  expiree
+  terminee
+}
+enum "StatutPénalité" as E5 <<énumération>> {
+  impayee
+  partielle
+  payee
+  annulee
+}
+
+' ---------- Associations et multiplicités
+Role "1" -- "0..*" Utilisateur : attribue
+Utilisateur "1" -- "0..1" Adherent : possède
+Utilisateur "0..1" -- "0..*" Journal : auteur
+Utilisateur "0..1" -- "0..*" Paiement : encaisse
+Adherent "1" *-- "0..*" Abonnement
+Adherent "1" -- "0..*" Emprunt : emprunte
+Adherent "1" -- "0..*" Reservation : réserve
+Adherent "1" -- "0..*" Penalite : doit
+Adherent "0..*" -- "0..*" Livre : favoris
+Exemplaire "1" -- "0..*" Emprunt : porte sur
+Livre "1" *-- "0..*" Exemplaire : exemplaires
+Livre "1" -- "0..*" Reservation : concerne
+Exemplaire "0..1" -- "0..*" Reservation : mis de côté
+Livre "0..*" -- "1..*" Auteur : écrit par
+Livre "0..*" -- "1" Categorie : classé dans
+Livre "0..*" -- "0..1" Editeur : publié par
+Emprunt "1" *-- "0..*" Prolongation : prolongations
+Emprunt "0..1" -- "0..1" Penalite : génère
+Penalite "1" -- "0..*" Paiement : règle
+
+E1 -[hidden]- E2
+E2 -[hidden]- E3
+E3 -[hidden]- E4
+E4 -[hidden]- E5
+@enduml

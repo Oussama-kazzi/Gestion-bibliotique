@@ -1,0 +1,152 @@
+@startuml cas-utilisation
+' =====================================================================
+' Diagramme de cas d'utilisation — Dar Lektab (gestion d'une bibliothèque)
+'
+' Sources dans le projet :
+'   - rôles : admin, bibliothecaire, adherent (table roles ; User::ADMIN / LIBRARIAN / MEMBER)
+'   - routes : backend/routes/api.php
+'       public (catalogue, inscription, connexion, mot de passe oublié)
+'       /me     -> adhérent       /staff -> bibliothécaire + admin       /admin -> admin
+'   - droits réservés à l'administrateur : Gates manage-catalog, cancel-penalty
+'   - tâches automatiques : commande bibliotheque:taches-quotidiennes (chaque jour à 00h05)
+'
+' Rendu : java -jar plantuml.jar -tsvg cas-utilisation.puml
+' Remarque : les fichiers cas-utilisation.svg / .png livrés ont le même contenu,
+' avec une mise en page 16:9 ajustée à la main (PlantUML place les éléments automatiquement).
+' =====================================================================
+
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam shadowing false
+skinparam roundCorner 16
+skinparam ArrowColor #56665F
+skinparam ArrowFontColor #5B6B64
+skinparam ArrowFontSize 13
+skinparam actor {
+  BorderColor #183D32
+  BackgroundColor #DCEAE3
+  FontColor #183D32
+  FontStyle bold
+}
+skinparam usecase {
+  BorderColor #2E6B57
+  BackgroundColor #FFFFFF
+  FontColor #1E2A25
+}
+skinparam rectangle {
+  BorderColor #183D32
+  FontColor #183D32
+  FontStyle bold
+}
+skinparam package {
+  BorderColor #A9C2B7
+  BackgroundColor #F4F8F6
+  FontColor #2E6B57
+}
+
+' ---------- Acteurs (à l'extérieur du système)
+actor "Visiteur" as V
+actor "Adhérent" as A
+actor "Planificateur" as S <<système>>
+actor "Bibliothécaire" as B
+actor "Administrateur" as AD
+
+rectangle "Système Dar Lektab" {
+
+  package "Tâches automatiques" {
+    usecase "Marquer les retards\net envoyer les rappels" as AUTO1
+    usecase "Expirer les réservations\nnon retirées" as AUTO2
+  }
+
+  package "Accès et catalogue" {
+    usecase "Rechercher et consulter\nles livres" as CAT
+    usecase "S'inscrire" as INS
+    usecase "Se connecter" as CON
+    usecase "Réinitialiser son mot de passe" as MDP
+  }
+
+  package "Espace adhérent" {
+    usecase "Suivre ses emprunts\net ses pénalités" as SUI
+    usecase "Gérer ses favoris" as FAV
+    usecase "Présenter sa carte d'adhérent" as CAR
+    usecase "Annuler une réservation" as ANR
+  }
+
+  package "Commun adhérent / personnel" {
+    usecase "Gérer son profil et ses notifications" as PRO
+    usecase "Réserver un livre" as RES
+    usecase "Prolonger un emprunt" as PROL
+  }
+
+  package "Circulation" {
+    usecase "Enregistrer un emprunt" as EMP
+    usecase "Vérifier l'éligibilité de l'adhérent" as ELI
+    usecase "Enregistrer un retour" as RET
+    usecase "Appliquer une pénalité" as PEN
+    usecase "Déclarer un exemplaire perdu" as PER
+    usecase "Valider ou annuler une réservation" as VAL
+    usecase "Encaisser une pénalité" as ENC
+    usecase "Imprimer un reçu" as REC
+    usecase "Gérer les adhérents\n(inscrire, renouveler, suspendre)" as ADH
+    usecase "Consulter et exporter les rapports" as RAP
+  }
+
+  package "Administration" {
+    usecase "Gérer les livres et les exemplaires" as LIV
+    usecase "Importer des livres (CSV)" as IMP
+    usecase "Gérer auteurs, catégories et éditeurs" as REF
+    usecase "Gérer le personnel" as PERS
+    usecase "Configurer la bibliothèque (règles, logo)" as CONF
+    usecase "Annuler une pénalité" as ANP
+    usecase "Consulter le journal d'activité" as JOU
+  }
+}
+
+' ---------- Généralisations (l'enfant hérite des cas d'utilisation du parent)
+A -|> V
+AD -|> B
+
+' ---------- Associations acteur — cas d'utilisation
+V -- CAT
+V -- INS
+V -- CON
+
+A -- SUI
+A -- FAV
+A -- CAR
+A -- ANR
+A -- PRO
+A -- RES
+A -- PROL
+
+S -- AUTO1
+S -- AUTO2
+
+PRO -- B
+RES -- B
+PROL -- B
+EMP -- B
+RET -- B
+PER -- B
+VAL -- B
+ENC -- B
+ADH -- B
+RAP -- B
+
+LIV -- AD
+REF -- AD
+PERS -- AD
+CONF -- AD
+ANP -- AD
+JOU -- AD
+
+' ---------- Relations entre cas d'utilisation
+MDP ..> CON : <<extend>>
+EMP ..> ELI : <<include>>
+PEN ..> RET : <<extend>>\n(si retard)
+PER ..> PEN : <<include>>
+REC ..> ENC : <<extend>>
+IMP ..> LIV : <<extend>>
+@enduml
