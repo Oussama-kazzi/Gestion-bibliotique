@@ -190,7 +190,23 @@ p { text-wrap: pretty; }
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; inset: 0; margin: 0 auto; box-shadow: none !important; }
   .no-print { display: none !important; }
+
+  /* Carte d'adhérent : format carte bancaire ISO (85,6 × 54 mm), centrée en haut de la page, en couleurs.
+     La carte écran fait 448 px de large ; zoom 0,7222 = 85,6 mm / 448 px. */
+  html:has(.member-card-print), body:has(.member-card-print) { background: #fff !important; }
+  .member-card-print {
+    page: carte-adherent;
+    position: fixed; inset: 20mm 0 auto 0;
+    width: 85.6mm; max-width: none; margin: 0 auto;
+  }
+  .member-card {
+    width: 448px; height: 282.6px; zoom: 0.7222;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
 }
+/* Page de la carte sans marges : pas d'en-tête ni de pied de page du navigateur (URL, date) */
+@page carte-adherent { margin: 0; }
 
 /* Mode sombre : liens verts éclaircis pour garder un contraste suffisant (WCAG AA) */
 .dark .text-brand-600, .dark .text-brand-700 { color: var(--color-brand-300); }

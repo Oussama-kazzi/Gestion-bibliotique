@@ -1,4 +1,4 @@
-import { Camera, ScanLine } from 'lucide-react'
+import { ScanLine, ScanQrCode } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from './ui/Button'
 import { controlClass } from './ui/Form'
@@ -56,8 +56,8 @@ export function CodeInput({ onCode, placeholder = 'Scanner ou saisir un code-bar
         </div>
         <Button type="submit" variant="secondary">Rechercher</Button>
         {cameraScanSupported() && (
-          <Button variant="secondary" icon={<Camera className="size-4" />} onClick={() => setScanning(true)} aria-label="Scanner avec la caméra">
-            <span className="hidden sm:inline">Caméra</span>
+          <Button variant="secondary" icon={<ScanQrCode className="size-4" />} onClick={() => setScanning(true)} aria-label="Scanner avec la caméra">
+            <span className="hidden sm:inline">Scanner</span>
           </Button>
         )}
       </form>
