@@ -45,14 +45,14 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
 
   // Rendue dans <body> : un parent animé (transform) décalerait sinon la position « fixed » de la fenêtre
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`animate-fade-in relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl border border-line bg-surface shadow-xl sm:rounded-2xl ${widths[size]}`}
+        className={`animate-fade-in relative flex max-h-[calc(100dvh-2rem)] w-full flex-col rounded-2xl border border-line bg-surface shadow-xl ${widths[size]}`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
           <h2 id="modal-title" className="text-lg font-semibold text-ink">{title}</h2>
