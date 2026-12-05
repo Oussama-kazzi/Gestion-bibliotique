@@ -7,3 +7,7 @@ vendor/
 *.log
 .DS_Store
 Thumbs.db
+
+# Outils locaux pour générer les diagrammes UML (Graphviz, PlantUML)
+gv.zip
+plantuml.jar
