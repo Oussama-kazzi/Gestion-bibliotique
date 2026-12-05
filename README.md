@@ -551,6 +551,10 @@ gestion de bibliotique/
 | 9 | [Guide administrateur](docs/09-guide-administrateur.md) | Paramètres, personnel, catalogue |
 | 10 | [Tests](docs/10-tests.md) | Stratégie et résultats |
 | 10 bis | [Démonstration en ligne](docs/10-demo-en-ligne.md) | Mode démo et procédure de nettoyage |
+| 11 | [Espace adhérent](docs/espaces/01-espace-adherent.md) | Toutes les fonctions de l'adhérent, règles, démo, questions du jury |
+| 12 | [Espace bibliothécaire](docs/espaces/02-espace-bibliothecaire.md) | Guichet : scan, emprunts, retours, réservations, pénalités, adhérents |
+| 13 | [Espace administrateur](docs/espaces/03-espace-administrateur.md) | Catalogue, personnel, paramètres, journal, droits réservés |
+| — | [Diagrammes UML (présentation)](docs/uml/README.md) | Cas d'utilisation et classes, prêts pour les diapositives |
 | — | [Crédits photographiques](docs/credits-photos.md) | Origine et licences des photos |
 
 ---
