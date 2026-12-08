@@ -22,7 +22,7 @@ php artisan route:list --path=api
 | Groupe | Accès | Routes principales |
 |---|---|---|
 | Public | tous | `GET /settings/public`, `/home`, `/categories`, `/authors`, `/publishers`, `/languages`, `/catalog`, `/catalog/{id}` |
-| Authentification | visiteur | `POST /login`, `/register`, `/forgot-password`, `/reset-password` |
+| Authentification | visiteur | `POST /login`, `/register`, `/registration-status`, `/forgot-password`, `/reset-password` |
 | Compte | connecté | `GET /user`, `POST /logout`, `PUT /profile`, `/profile/password`, `/profile/preferences`, `POST /profile/photo`, `GET /notifications`, `/notifications/unread-count`, `POST /notifications/read-all`, `/notifications/{id}/read` |
 | Espace adhérent | `adherent` | `GET /me/dashboard`, `/me/loans`, `POST /me/loans/{id}/extend`, `GET|POST /me/reservations`, `POST /me/reservations/{id}/cancel`, `GET /me/penalties`, `/me/favorites`, `POST /me/favorites/{book}`, `GET /me/card` |
 | Personnel | `admin`, `bibliothecaire` | `GET /staff/dashboard`, adhérents (`/staff/members…`), livres en lecture (`/staff/books…`, `/staff/copies/lookup`), emprunts (`/staff/loans…`), réservations, pénalités, reçus, rapports |

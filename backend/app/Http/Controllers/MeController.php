@@ -45,10 +45,7 @@ class MeController extends Controller
             'overdue_count' => $openLoans->where('status', 'en_retard')->count(),
             'reservations' => $activeReservations,
             'unpaid_penalties' => $member->unpaidPenaltiesTotal(),
-            'favorites' => $member->favoriteBooks()->withAvailability()->with('authors:id,name')->latest('favorites.created_at')->limit(6)->get(),
             'recommended' => $recommended,
-            'notifications' => $request->user()->notifications()->latest()->limit(5)->get(),
-            'total_loans' => $member->loans()->count(),
         ]);
     }
 

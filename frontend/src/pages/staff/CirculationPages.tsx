@@ -246,7 +246,8 @@ export function ReturnsPage() {
 
   return (
     <div className="max-w-5xl">
-      <PageHeader title="Retour d'un livre" description="Scannez l'exemplaire rendu : la pénalité éventuelle est calculée automatiquement." />
+      <PageHeader title="Retour d'un livre" breadcrumbs={[{ label: 'Emprunts', to: `${base}/emprunts` }, { label: 'Retour' }]}
+        description="Scannez l'exemplaire rendu : la pénalité éventuelle est calculée automatiquement." />
       <Card><CodeInput onCode={lookup} autoFocus /></Card>
 
       {done && (
@@ -339,7 +340,10 @@ export function LoansPage() {
 
   return (
     <div>
-      <PageHeader title="Emprunts" actions={<ButtonLink to={`${base}/emprunts/nouveau`} icon={<BookMarked className="size-4" />}>Nouvel emprunt</ButtonLink>} />
+      <PageHeader title="Emprunts" description="Prolongation, livre perdu et reçu depuis chaque ligne." actions={<>
+        <ButtonLink to={`${base}/emprunts/nouveau`} icon={<BookMarked className="size-4" />}>Nouvel emprunt</ButtonLink>
+        <ButtonLink to={`${base}/retours`} variant="secondary" icon={<Undo2 className="size-4" />}>Retour</ButtonLink>
+      </>} />
       <div className="mb-4 flex flex-wrap gap-2">
         <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1) }} placeholder="Adhérent, titre, code-barres…" className="max-w-xs" />
         <FilterSelect label="Statut" value={status} onChange={(v) => { setParams({ status: v }); setPage(1) }}>

@@ -1,12 +1,13 @@
 import { Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Button, IconButton } from '../../components/ui/Button'
 import { Card, PageHeader, StatCard } from '../../components/ui/Card'
 import { Badge, ErrorState, PageSkeleton } from '../../components/ui/Feedback'
 import { Checkbox, FilterSelect, Input, SearchInput, Select, Textarea } from '../../components/ui/Form'
 import { Modal, useConfirm } from '../../components/ui/Modal'
 import { DataTable, Pagination } from '../../components/ui/Table'
+import { Tabs } from '../../components/ui/Tabs'
 import { ApiError, api, query } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { formatDate, formatDateTime, formatMoney } from '../../lib/format'
@@ -16,8 +17,14 @@ import { useSettings } from '../../lib/settings'
 import { useToast } from '../../lib/toast'
 import type { Paginated, User } from '../../lib/types'
 
-// ----------------- Auteurs / Catégories / Éditeurs -----------------
+// ----------------- Auteurs / Catégories / Éditeurs : une page, trois onglets -----------------
 type RefType = 'authors' | 'categories' | 'publishers'
+// Onglet dans l'adresse (?type=auteurs) -> type attendu par l'API
+const REF_TABS = [
+  { key: 'auteurs', type: 'authors', label: 'Auteurs' },
+  { key: 'categories', type: 'categories', label: 'Catégories' },
+  { key: 'editeurs', type: 'publishers', label: 'Éditeurs' },
+] as const
 interface RefItem { id: number; name: string; books_count: number; biography?: string | null; description?: string | null; country?: string | null }
 const REF: Record<RefType, { title: string; singular: string; extra: { key: 'biography' | 'description' | 'country'; label: string; long?: boolean } }> = {
   authors: { title: 'Auteurs', singular: 'un auteur', extra: { key: 'biography', label: 'Biographie', long: true } },
@@ -25,9 +32,12 @@ const REF: Record<RefType, { title: string; singular: string; extra: { key: 'bio
   publishers: { title: 'Éditeurs', singular: 'un éditeur', extra: { key: 'country', label: 'Pays' } },
 }
 
-export function ReferencesPage({ type }: { type: RefType }) {
+export function ReferencesPage() {
+  const [params] = useSearchParams()
+  const tab = REF_TABS.find((t) => t.key === params.get('type')) ?? REF_TABS[0]
+  const type: RefType = tab.type
   const cfg = REF[type]
-  useDocumentTitle(cfg.title)
+  useDocumentTitle('Auteurs et catégories')
   const toast = useToast()
   const confirm = useConfirm()
   const [search, setSearch] = useState('')
@@ -48,7 +58,8 @@ export function ReferencesPage({ type }: { type: RefType }) {
 
   return (
     <div>
-      <PageHeader title={cfg.title} actions={<Button icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>Ajouter {cfg.singular}</Button>} />
+      <PageHeader title="Auteurs et catégories" description="Listes utilisées pour décrire les livres du catalogue." actions={<Button icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>Ajouter {cfg.singular}</Button>} />
+      <Tabs label="Type de liste" value={tab.key} items={REF_TABS.map((t) => ({ key: t.key, label: t.label, to: `/admin/referentiels?type=${t.key}` }))} />
       <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1) }} placeholder="Rechercher" className="mb-4 max-w-xs" />
       <DataTable rowKey={(i) => i.id} rows={data?.data} loading={loading} error={error?.message} onRetry={reload} columns={[
         { header: 'Nom', cell: (i) => <span className="font-medium">{i.name}</span> },
@@ -96,8 +107,8 @@ function RefModal({ type, item, onClose, onDone }: { type: RefType; item: RefIte
 // ----------------- Abonnements -----------------
 interface SubRow { id: number; type: string; starts_at: string; ends_at: string; amount: string; created_at: string; member: { id: number; first_name: string; last_name: string; membership_number: string }; creator?: { name: string } | null }
 
-export function SubscriptionsPage() {
-  useDocumentTitle('Abonnements')
+// Affiché comme onglet « Abonnements » de la page Adhérents (administrateur)
+export function SubscriptionsPanel() {
   const [search, setSearch] = useState('')
   const debounced = useDebounce(search)
   const [type, setType] = useState('')
@@ -105,10 +116,10 @@ export function SubscriptionsPage() {
   const { data, loading, error, reload } = useApi<{ page: Paginated<SubRow>; summary: { expiring_soon: number; expired: number; revenue_year: number } }>(`/admin/subscriptions${query({ q: debounced, type, page })}`)
   return (
     <div>
-      <PageHeader title="Abonnements" description="Historique des inscriptions et renouvellements. Le renouvellement se fait depuis la fiche de l'adhérent." />
+      <p className="mb-4 text-sm text-ink-2">Historique des inscriptions et renouvellements. Le renouvellement se fait depuis la fiche de l'adhérent.</p>
       {data && (
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
-          <StatCard label="Expirent dans 30 jours" value={data.summary.expiring_soon} tone="warning" icon={<span className="text-xs font-bold">30 j</span>} to="/admin/adherents" />
+          <StatCard label="Expirent dans 30 jours" value={data.summary.expiring_soon} tone="warning" icon={<span className="text-xs font-bold">30 j</span>} to="/admin/adherents?sort=expiration" />
           <StatCard label="Adhésions expirées" value={data.summary.expired} tone="danger" icon={<span className="text-xs font-bold">!</span>} />
           <StatCard label="Recettes de l'année" value={formatMoney(data.summary.revenue_year)} tone="success" icon={<span className="text-xs font-bold">MAD</span>} />
         </div>
@@ -271,6 +282,7 @@ export function LibrarySettingsPage() {
           {num('daily_penalty_rate', 'Pénalité par jour de retard', 'Appliquée aux nouveaux emprunts uniquement.', '0.5')}
           {num('max_unpaid_penalties', 'Pénalités impayées max.', 'Au-delà, les emprunts sont bloqués.', '1')}
           {num('lost_book_fee', 'Frais de livre perdu', undefined, '1')}
+          {text('bank_details', 'Coordonnées bancaires pour les virements')}
           {num('membership_fee', "Prix de l'adhésion", undefined, '1')}
           {text('currency', 'Devise')}
         </div>

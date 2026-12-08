@@ -376,7 +376,7 @@ export function BookFormPage() {
                     <button type="button" onClick={() => setAuthors(authors.filter((x) => x.id !== a.id))} aria-label={`Retirer ${a.name}`}><X className="size-3.5" /></button>
                   </span>
                 ))}
-                <Link to="/admin/auteurs" className="text-sm text-brand-600 hover:underline">Gérer les auteurs</Link>
+                <Link to="/admin/referentiels?type=auteurs" className="text-sm text-brand-600 hover:underline">Gérer les auteurs</Link>
               </div>
             </div>
 

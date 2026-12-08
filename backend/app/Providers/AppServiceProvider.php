@@ -38,6 +38,16 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(config('app.login_throttle') * 4)->by($request->ip()),
         ]);
         RateLimiter::for('sensitive', fn (Request $request) => Limit::perMinute(config('app.login_throttle'))->by($request->ip()));
+        // Assistant virtuel : par minute et par jour, par compte connecté ou par adresse IP
+        RateLimiter::for('chatbot', function (Request $request) {
+            $who = $request->user()?->id ? 'u'.$request->user()->id : $request->ip();
+            $tooMany = fn () => response()->json(['message' => 'Vous avez posé beaucoup de questions en peu de temps. Patientez un instant avant de réessayer.'], 429);
+
+            return [
+                Limit::perMinute((int) config('services.chatbot.per_minute'))->by('min:'.$who)->response($tooMany),
+                Limit::perDay((int) config('services.chatbot.per_day'))->by('day:'.$who)->response($tooMany),
+            ];
+        });
 
         // Mots de passe : 8 caractères minimum avec lettres et chiffres
         Password::defaults(fn () => Password::min(8)->letters()->numbers());

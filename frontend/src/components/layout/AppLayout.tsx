@@ -1,6 +1,6 @@
 import {
-  Bell, BookMarked, BookOpen, Building2, CalendarClock, ChartColumn, ChevronLeft, CircleUser, FileChartColumn, Gauge, HandCoins, Heart,
-  History, House, IdCard, Search, LayoutDashboard, LibraryBig, LogOut, Menu, PenLine, ScanLine, Settings, ShieldCheck, Tags, Undo2, UserCog, Users, Wallet, X,
+  Bell, BookMarked, BookOpen, CalendarClock, ChevronLeft, CircleUser, FileChartColumn, Gauge, HandCoins, Heart,
+  History, House, IdCard, Search, LibraryBig, LogOut, Menu, Settings, Tags, UserCog, Users, X,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
@@ -8,44 +8,37 @@ import { api } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { timeAgo } from '../../lib/format'
 import type { AppNotification, Paginated, Role } from '../../lib/types'
+import { Chatbot } from '../Chatbot'
 import { CommandPalette } from '../CommandPalette'
 import { Logo, SkipLink } from './Shared'
 
-interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; end?: boolean }
+// « also » : autres adresses qui allument le même lien (ex. « Nouvel emprunt » et « Retours » sous « Emprunts »)
+interface NavItem { to: string; label: string; icon: ComponentType<{ className?: string }>; end?: boolean; also?: string[] }
 interface NavGroup { title?: string; items: NavItem[] }
 
-// Menus de la barre latérale selon le rôle
+// Menus de la barre latérale selon le rôle.
+// Les actions du guichet (nouvel emprunt, retour, inscription) sont sur le Poste de prêt et en tête des listes :
+// le menu ne liste que les pages.
 function staffNav(base: string, admin: boolean): NavGroup[] {
   const groups: NavGroup[] = [
-    {
-      items: admin
-        ? [{ to: '/admin', label: 'Tableau de bord', icon: LayoutDashboard, end: true }, { to: '/admin/poste', label: 'Poste de prêt', icon: Gauge }]
-        : [{ to: '/gestion', label: 'Poste de prêt', icon: Gauge, end: true }],
-    },
+    { items: [{ to: base, label: 'Poste de prêt', icon: Gauge, end: true }] },
     {
       title: 'Circulation',
       items: [
-        { to: `${base}/emprunts/nouveau`, label: 'Nouvel emprunt', icon: ScanLine },
-        { to: `${base}/retours`, label: 'Retours', icon: Undo2 },
-        { to: `${base}/emprunts`, label: 'Emprunts', icon: BookMarked, end: true },
+        { to: `${base}/emprunts`, label: 'Emprunts', icon: BookMarked, also: [`${base}/retours`] },
         { to: `${base}/reservations`, label: 'Réservations', icon: CalendarClock },
-        { to: `${base}/penalites`, label: 'Pénalités', icon: HandCoins },
+        { to: `${base}/penalites`, label: 'Pénalités', icon: HandCoins, also: [`${base}/paiements`] },
       ],
     },
     {
       title: 'Fonds et adhérents',
       items: [
         { to: `${base}/livres`, label: 'Livres', icon: BookOpen },
+        ...(admin ? [{ to: '/admin/referentiels', label: 'Auteurs et catégories', icon: Tags }] : []),
         { to: `${base}/adherents`, label: 'Adhérents', icon: Users },
-        ...(admin ? [{ to: '/admin/abonnements', label: 'Abonnements', icon: Wallet }] : []),
-        ...(admin ? [
-          { to: '/admin/auteurs', label: 'Auteurs', icon: PenLine },
-          { to: '/admin/categories', label: 'Catégories', icon: Tags },
-          { to: '/admin/editeurs', label: 'Éditeurs', icon: Building2 },
-        ] : []),
       ],
     },
-    { title: 'Pilotage', items: [{ to: `${base}/rapports`, label: 'Rapports', icon: FileChartColumn }] },
+    { title: 'Pilotage', items: [{ to: `${base}/rapports`, label: admin ? 'Statistiques et rapports' : 'Rapports', icon: FileChartColumn }] },
   ]
   if (admin) {
     groups.push({
@@ -60,24 +53,17 @@ function staffNav(base: string, admin: boolean): NavGroup[] {
   return groups
 }
 
+// Espace adhérent : une seule liste courte, sans sous-titres. Les notifications sont dans la cloche.
 const memberNav: NavGroup[] = [
   {
     items: [
-      { to: '/espace', label: 'Mon tableau de bord', icon: LayoutDashboard, end: true },
+      { to: '/espace', label: 'Accueil', icon: House, end: true },
       { to: '/espace/catalogue', label: 'Catalogue', icon: LibraryBig },
-      { to: '/espace/emprunts', label: 'Mes emprunts', icon: BookMarked },
+      { to: '/espace/emprunts', label: 'Mes emprunts', icon: BookMarked, also: ['/espace/penalites'] },
       { to: '/espace/reservations', label: 'Mes réservations', icon: CalendarClock },
-      { to: '/espace/penalites', label: 'Mes pénalités', icon: HandCoins },
       { to: '/espace/favoris', label: 'Mes favoris', icon: Heart },
       { to: '/espace/carte', label: 'Ma carte', icon: IdCard },
-    ],
-  },
-  {
-    title: 'Mon compte',
-    items: [
-      { to: '/espace/notifications', label: 'Mes notifications', icon: Bell },
-      { to: '/espace/profil', label: 'Mon profil', icon: CircleUser },
-      { to: '/espace/parametres', label: 'Paramètres', icon: Settings },
+      { to: '/espace/profil', label: 'Mon compte', icon: CircleUser },
     ],
   },
 ]
@@ -131,11 +117,12 @@ export function AppLayout() {
                     to={item.to}
                     end={item.end}
                     title={collapsed && !isMobile ? item.label : undefined}
-                    className={({ isActive }) =>
-                      `group/nav flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 ease-out ${collapsed && !isMobile ? 'justify-center' : ''} ${
+                    className={({ isActive: exact }) => {
+                      const isActive = exact || !!item.also?.some((p) => location.pathname.startsWith(p))
+                      return `group/nav flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 ease-out ${collapsed && !isMobile ? 'justify-center' : ''} ${
                         isActive ? 'bg-ivory text-brand-900 shadow-[0_6px_18px_-8px_rgb(0_0_0/0.5)]' : 'text-ivory/75 hover:bg-ivory/[0.07] hover:text-ivory'
                       }`
-                    }
+                    }}
                   >
                     <item.icon className="size-[18px] shrink-0 transition-transform duration-200 group-hover/nav:scale-110" />
                     {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
@@ -201,6 +188,8 @@ export function AppLayout() {
         </main>
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} scope={user.role === 'adherent' ? 'member' : 'staff'}
           links={groups.flatMap((g) => g.items.map((i) => ({ to: i.to, label: i.label, group: g.title ?? 'Général', icon: i.icon })))} />
+        {/* Assistant virtuel : espace adhérent uniquement (pas pour le personnel) */}
+        {user.role === 'adherent' && <Chatbot bookPath="/espace/catalogue" />}
       </div>
     </div>
   )
@@ -302,9 +291,7 @@ function AccountMenu({ name, roleLabel, base, onLogout }: { name: string; roleLa
       </button>
       {open && (
         <div className="animate-fade-in absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-line/70 bg-surface py-1 shadow-xl" role="menu">
-          <Link role="menuitem" to={`${base}/profil`} onClick={close} className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface-2"><CircleUser className="size-4" /> Mon profil</Link>
-          <Link role="menuitem" to={base === '/espace' ? '/espace/parametres' : `${base}/parametres-compte`} onClick={close} className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface-2"><ShieldCheck className="size-4" /> Sécurité et préférences</Link>
-          {base !== '/espace' && <Link role="menuitem" to={`${base}/rapports`} onClick={close} className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface-2"><ChartColumn className="size-4" /> Rapports</Link>}
+          <Link role="menuitem" to={`${base}/profil`} onClick={close} className="flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-surface-2"><CircleUser className="size-4" /> Mon compte</Link>
           <button role="menuitem" onClick={onLogout} className="flex w-full items-center gap-2 border-t border-line px-4 py-2 text-left text-sm text-red-600 hover:bg-surface-2"><LogOut className="size-4" /> Se déconnecter</button>
         </div>
       )}

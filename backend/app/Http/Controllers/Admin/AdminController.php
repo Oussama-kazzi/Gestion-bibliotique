@@ -91,6 +91,7 @@ class AdminController extends Controller
             'lost_book_fee' => ['required', 'numeric', 'min:0', 'max:100000'],
             'reservation_pickup_days' => ['required', 'integer', 'min:1', 'max:30'],
             'membership_duration_months' => ['required', 'integer', 'min:1', 'max:60'],
+            'bank_details' => ['nullable', 'string', 'max:500'],
             'membership_fee' => ['required', 'numeric', 'min:0', 'max:100000'],
             'email_notifications_enabled' => ['required', 'boolean'],
             'reminder_days_before_due' => ['required', 'integer', 'min:0', 'max:30'],

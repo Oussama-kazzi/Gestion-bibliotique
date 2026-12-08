@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Staff\LoanController;
 use App\Http\Controllers\Staff\MemberController;
 use App\Http\Controllers\Staff\PenaltyController;
 use App\Http\Controllers\Staff\ReferenceController;
+use App\Http\Controllers\Staff\RegistrationController;
 use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\ReservationController;
 use App\Http\Controllers\Staff\SubscriptionController;
@@ -38,6 +40,10 @@ Route::get('/publishers', [PublicController::class, 'publishers']);
 Route::get('/languages', [PublicController::class, 'languages']);
 Route::get('/catalog', [CatalogController::class, 'index']);
 Route::get('/catalog/{book}', [CatalogController::class, 'show']);
+// Assistant virtuel : consultation du catalogue et des règles, sans écriture (limité en nombre de requêtes)
+Route::post('/chatbot', [ChatbotController::class, 'ask'])->middleware('throttle:chatbot');
+
+Route::post('/registration-status', [RegistrationController::class, 'track'])->middleware('throttle:30,1');
 
 Route::middleware('throttle:login')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
@@ -81,6 +87,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:admin,bibliothecaire')->prefix('staff')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'librarian']);
 
+        Route::get('/registrations', [RegistrationController::class, 'index']);
+        Route::get('/registrations/{id}/proof', [RegistrationController::class, 'proof']);
+        Route::post('/registrations/{id}', [RegistrationController::class, 'review']);
         Route::get('/members', [MemberController::class, 'index']);
         Route::post('/members', [MemberController::class, 'store']);
         Route::get('/members/{member}', [MemberController::class, 'show']);

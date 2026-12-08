@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router'
+import { CookieNotice } from './components/CookieNotice'
 import { AppLayout } from './components/layout/AppLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { GuestOnly, RequireAuth } from './components/layout/Shared'
@@ -48,12 +49,10 @@ const admin = () => import('./pages/admin/AdminPages')
 const MemberDashboard = named(() => import('./pages/member/MemberDashboard'), 'MemberDashboard')
 const MyLoansPage = named(member, 'MyLoansPage')
 const MyReservationsPage = named(member, 'MyReservationsPage')
-const MyPenaltiesPage = named(member, 'MyPenaltiesPage')
 const MyFavoritesPage = named(member, 'MyFavoritesPage')
 const MyCardPage = named(member, 'MyCardPage')
 const NotificationsPage = named(account, 'NotificationsPage')
-const ProfilePage = named(account, 'ProfilePage')
-const AccountSettingsPage = named(account, 'AccountSettingsPage')
+const AccountPage = named(account, 'AccountPage')
 const LibrarianDashboard = named(() => import('./pages/staff/LibrarianDashboard'), 'LibrarianDashboard')
 const NewLoanPage = named(circulation, 'NewLoanPage')
 const ReturnsPage = named(circulation, 'ReturnsPage')
@@ -68,14 +67,15 @@ const BooksPage = named(books, 'BooksPage')
 const BookDetailPage = named(books, 'BookDetailPage')
 const BookFormPage = named(books, 'BookFormPage')
 const ReportsPage = named(() => import('./pages/staff/ReportsPage'), 'ReportsPage')
-const AdminDashboard = named(() => import('./pages/admin/AdminDashboard'), 'AdminDashboard')
 const ReferencesPage = named(admin, 'ReferencesPage')
-const SubscriptionsPage = named(admin, 'SubscriptionsPage')
 const StaffPage = named(admin, 'StaffPage')
 const LibrarySettingsPage = named(admin, 'LibrarySettingsPage')
 const ActivityLogPage = named(admin, 'ActivityLogPage')
 
 const page = (node: ReactNode) => <Suspense fallback={<Spinner />}>{node}</Suspense>
+// Anciennes adresses (favoris du navigateur, liens dans les notifications déjà envoyées) : redirigées, jamais cassées.
+// « .. » remonte d'un niveau de route : /admin/auteurs -> /admin/referentiels?type=auteurs
+const moved = (to: string) => <Navigate to={to ? `../${to}` : '..'} replace />
 
 // Pages communes au bibliothécaire (/gestion) et à l'administrateur (/admin)
 const staffRoutes = [
@@ -92,8 +92,8 @@ const staffRoutes = [
   { path: 'livres/:id', element: page(<BookDetailPage />) },
   { path: 'rapports', element: page(<ReportsPage />) },
   { path: 'notifications', element: page(<NotificationsPage />) },
-  { path: 'profil', element: page(<ProfilePage />) },
-  { path: 'parametres-compte', element: page(<AccountSettingsPage />) },
+  { path: 'profil', element: page(<AccountPage />) },
+  { path: 'parametres-compte', element: moved('profil') },
 ]
 
 const router = createBrowserRouter([{
@@ -128,12 +128,12 @@ const router = createBrowserRouter([{
       { path: 'catalogue/:id', element: page(<BookDetailsView basePath="/espace/catalogue" />) },
       { path: 'emprunts', element: page(<MyLoansPage />) },
       { path: 'reservations', element: page(<MyReservationsPage />) },
-      { path: 'penalites', element: page(<MyPenaltiesPage />) },
+      { path: 'penalites', element: page(<MyLoansPage tab="penalites" />) },
       { path: 'favoris', element: page(<MyFavoritesPage />) },
       { path: 'carte', element: page(<MyCardPage />) },
       { path: 'notifications', element: page(<NotificationsPage />) },
-      { path: 'profil', element: page(<ProfilePage />) },
-      { path: 'parametres', element: page(<AccountSettingsPage />) },
+      { path: 'profil', element: page(<AccountPage />) },
+      { path: 'parametres', element: moved('profil') },
     ],
   },
   {
@@ -141,7 +141,7 @@ const router = createBrowserRouter([{
     element: <RequireAuth roles={['bibliothecaire']}><AppLayout /></RequireAuth>,
     children: [
       { index: true, element: page(<LibrarianDashboard />) },
-      { path: 'parametres', element: <Navigate to="/gestion/parametres-compte" replace /> },
+      { path: 'parametres', element: moved('profil') },
       ...staffRoutes,
     ],
   },
@@ -149,14 +149,17 @@ const router = createBrowserRouter([{
     path: '/admin',
     element: <RequireAuth roles={['admin']}><AppLayout /></RequireAuth>,
     children: [
-      { index: true, element: page(<AdminDashboard />) },
-      { path: 'poste', element: page(<LibrarianDashboard />) },
+      // L'administrateur arrive sur le même Poste de prêt que le bibliothécaire ;
+      // la vue d'ensemble chiffrée (graphiques) est dans « Statistiques et rapports ».
+      { index: true, element: page(<LibrarianDashboard />) },
+      { path: 'poste', element: moved('') },
       { path: 'livres/nouveau', element: page(<BookFormPage />) },
       { path: 'livres/:id/modifier', element: page(<BookFormPage />) },
-      { path: 'auteurs', element: page(<ReferencesPage type="authors" />) },
-      { path: 'categories', element: page(<ReferencesPage type="categories" />) },
-      { path: 'editeurs', element: page(<ReferencesPage type="publishers" />) },
-      { path: 'abonnements', element: page(<SubscriptionsPage />) },
+      { path: 'referentiels', element: page(<ReferencesPage />) },
+      { path: 'auteurs', element: moved('referentiels?type=auteurs') },
+      { path: 'categories', element: moved('referentiels?type=categories') },
+      { path: 'editeurs', element: moved('referentiels?type=editeurs') },
+      { path: 'abonnements', element: moved('adherents?vue=abonnements') },
       { path: 'personnel', element: page(<StaffPage />) },
       { path: 'parametres', element: page(<LibrarySettingsPage />) },
       { path: 'journal', element: page(<ActivityLogPage />) },
@@ -174,6 +177,7 @@ export function App() {
           <ToastProvider>
             <ConfirmProvider>
               <RouterProvider router={router} />
+              <CookieNotice />
             </ConfirmProvider>
           </ToastProvider>
         </AuthProvider>

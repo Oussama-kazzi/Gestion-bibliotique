@@ -16,9 +16,12 @@ test.describe('espace adhérent', () => {
 
   test('toutes les pages du menu adhérent se chargent', async ({ page }) => {
     const errors = watchConsole(page)
+    const nav = page.getByRole('navigation', { name: "Menu de l'application" })
+    // Menu simplifié : 7 entrées, sans sous-titres (notifications dans la cloche)
+    await expect(nav.getByRole('link')).toHaveCount(8) // + le logo (lien vers le site public)
     const pages: [string, RegExp][] = [
-      ['Catalogue', /espace\/catalogue/], ['Mes emprunts', /emprunts/], ['Mes réservations', /reservations/], ['Mes pénalités', /penalites/],
-      ['Mes favoris', /favoris/], ['Ma carte', /carte/], ['Mes notifications', /notifications/], ['Mon profil', /profil/], ['Paramètres', /parametres/],
+      ['Catalogue', /espace\/catalogue/], ['Mes emprunts', /emprunts/], ['Mes réservations', /reservations/],
+      ['Mes favoris', /favoris/], ['Ma carte', /carte/], ['Mon compte', /profil/], ['Accueil', /espace$/],
     ]
     for (const [label, url] of pages) {
       await page.getByRole('navigation', { name: "Menu de l'application" }).getByRole('link', { name: label }).click()
@@ -26,6 +29,24 @@ test.describe('espace adhérent', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByText('Impossible de charger les données')).toHaveCount(0)
     }
+    expect(errors).toEqual([])
+  })
+
+  test('mes emprunts : onglet pénalités et anciennes adresses', async ({ page }) => {
+    const errors = watchConsole(page)
+    await page.goto('/espace/emprunts')
+    await page.getByRole('tab', { name: 'Pénalités' }).click()
+    await expect(page).toHaveURL(/\/espace\/penalites$/)
+    await expect(page.getByText('Reste à payer')).toBeVisible()
+    // La page « Mes emprunts » reste allumée dans le menu
+    await expect(page.getByRole('navigation', { name: "Menu de l'application" }).getByRole('link', { name: 'Mes emprunts' })).toHaveClass(/bg-ivory/)
+    // Ancienne page « Paramètres » -> « Mon compte » (préférences et mot de passe compris)
+    await page.goto('/espace/parametres')
+    await expect(page).toHaveURL(/\/espace\/profil$/)
+    await expect(page.getByRole('heading', { name: 'Changer le mot de passe' })).toBeVisible()
+    // Les notifications restent accessibles (cloche -> historique)
+    await page.goto('/espace/notifications')
+    await expect(page.getByRole('heading', { level: 1, name: 'Notifications' })).toBeVisible()
     expect(errors).toEqual([])
   })
 

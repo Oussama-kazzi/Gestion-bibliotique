@@ -86,6 +86,7 @@ class ManagementTest extends TestCase
     {
         Notification::fake();
         $this->as($this->librarian())->postJson('/api/staff/members', [
+            'payment_received' => true,
             'first_name' => 'Omar', 'last_name' => 'Idrissi', 'email' => 'omar@exemple.ma', 'phone' => '0612345678',
         ])->assertCreated();
         $member = Member::firstOrFail();

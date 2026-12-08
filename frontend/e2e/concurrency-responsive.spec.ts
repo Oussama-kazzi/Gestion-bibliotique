@@ -5,20 +5,26 @@ test('emprunts simultanés du même exemplaire : un seul réussit', async ({ pag
   await login(page, 'bibliothecaire')
   const headers = await apiHeaders(page)
 
-  const books = await (await page.request.get('/api/staff/books?q=Sapiens&available=1', { headers })).json()
-  const copies = await (await page.request.get(`/api/staff/books/${books.data[0].id}/available-copies`, { headers: await apiHeaders(page) })).json()
-  const copy = copies.find((c: { status: string }) => c.status === 'disponible')
+  // N'importe quel exemplaire libre : les données de démo dépendent de la date du jour, un titre fixe peut être emprunté
+  const books = await (await page.request.get('/api/staff/books?available=1&per_page=20', { headers })).json()
+  let copy: { id: number } | undefined
+  for (const book of books.data) {
+    const copies = await (await page.request.get(`/api/staff/books/${book.id}/available-copies`, { headers })).json()
+    copy = copies.find((c: { status: string }) => c.status === 'disponible')
+    if (copy) break
+  }
+  expect(copy, 'un exemplaire disponible').toBeDefined()
 
   // 5 adhérents différents, sans retard et sans pénalité bloquante
   const created = []
   for (let i = 0; i < 5; i++) {
-    const res = await page.request.post('/api/staff/members', { headers, data: { first_name: 'Course', last_name: `Test${i}`, email: `course${i}.${Date.now()}@exemple.ma` } })
+    const res = await page.request.post('/api/staff/members', { headers, data: { payment_received: true, first_name: 'Course', last_name: `Test${i}`, email: `course${i}.${Date.now()}@exemple.ma` } })
     created.push((await res.json()).member.id)
   }
 
   // 5 demandes d'emprunt envoyées EN MÊME TEMPS pour le même exemplaire
   const results = await Promise.all(created.map((memberId) =>
-    page.request.post('/api/staff/loans', { headers, data: { member_id: memberId, book_copy_id: copy.id } })))
+    page.request.post('/api/staff/loans', { headers, data: { member_id: memberId, book_copy_id: copy!.id } })))
   const statuses = results.map((r) => r.status()).sort()
   expect(statuses.filter((s) => s === 201)).toHaveLength(1)
   expect(statuses.filter((s) => s === 422)).toHaveLength(4)
@@ -32,6 +38,7 @@ const viewports = [
 
 for (const [name, width, height] of viewports) {
   test(`affichage sans débordement — ${name} (${width}×${height})`, async ({ page }) => {
+    test.setTimeout(90_000) // 12 pages chargées jusqu'au repos du réseau
     await page.setViewportSize({ width, height })
     for (const url of ['/', '/catalogue', '/catalogue/1', '/connexion']) {
       await page.goto(url)
@@ -39,7 +46,7 @@ for (const [name, width, height] of viewports) {
       await expectNoHorizontalOverflow(page)
     }
     await login(page, 'admin')
-    for (const url of ['/admin', '/admin/livres', '/admin/emprunts', '/admin/adherents', '/admin/emprunts/nouveau', '/admin/parametres']) {
+    for (const url of ['/admin', '/admin/livres', '/admin/emprunts', '/admin/adherents', '/admin/emprunts/nouveau', '/admin/parametres', '/admin/rapports', '/admin/referentiels']) {
       await page.goto(url)
       await page.waitForLoadState('networkidle')
       await expectNoHorizontalOverflow(page)

@@ -176,17 +176,21 @@ flowchart LR
   vue grille ou liste. Les filtres sont dans l'adresse (lien partageable).
 - Fiche détaillée d'un livre : couverture, résumé, auteurs, exemplaires disponibles.
 - Pages Catégories, Nouveautés, Livres populaires, À propos, Contact.
-- Inscription en ligne, connexion, mot de passe oublié.
+- Inscription en ligne avec suivi de la demande, paiement et validation par le personnel, connexion et mot de passe oublié. [Parcours et scénario de démonstration](docs/VALIDATION-INSCRIPTION.md).
+- **Assistant virtuel** (bouton en bas à droite, aussi dans l'espace adhérent) : questions en français, arabe ou darija
+  sur la disponibilité réelle des livres, les auteurs, les catégories et les règles de la bibliothèque.
+  IA (Claude) avec repli automatique sur un mode hors ligne. Voir [docs/CHATBOT.md](docs/CHATBOT.md).
 
 ### Adhérent — espace `/espace`
-- Tableau de bord : emprunts en cours, retours à venir, réservations, pénalités.
+- Accueil : alertes, emprunts en cours, recommandations.
+- Menu court (7 entrées) : catalogue, mes emprunts (onglets emprunts et pénalités), réservations, favoris, carte, compte.
 - Réserver un livre indisponible (avec sa position dans la file), annuler une réservation.
 - Demander la **prolongation** d'un emprunt.
 - Historique des emprunts, pénalités et paiements.
 - **Favoris**, notifications, profil avec photo, **carte d'adhérent avec QR code** (imprimable).
 
 ### Bibliothécaire — espace `/gestion`
-- **Poste de prêt** : vue du jour (retours attendus, retards, réservations à préparer).
+- **Poste de prêt** (page d'accueil) : scan unique, boutons Nouvel emprunt / Retour / Inscrire, retards et réservations à traiter.
 - **Nouvel emprunt** : recherche de l'adhérent et de l'exemplaire, contrôle automatique des droits, reçu imprimable.
 - Saisie des codes d'exemplaires au clavier, à la douchette ou **à la caméra** (Chrome, Edge, Android).
 - **Retours** : état de l'exemplaire, calcul automatique du retard et de la pénalité, mise en maintenance.
@@ -196,10 +200,10 @@ flowchart LR
 
 ### Administrateur — espace `/admin`
 - Tout ce que fait le bibliothécaire, plus :
-- Tableau de bord statistique (indicateurs + graphiques).
-- Catalogue complet : livres (ajout, modification, couverture, archivage, import/export CSV), auteurs, catégories,
-  éditeurs, exemplaires.
-- Abonnements, **personnel**, **paramètres** (identité, logo, règles de prêt), **journal d'activité**, annulation de
+- **Statistiques et rapports** : vue d'ensemble (indicateurs + graphiques) et rapports détaillés exportables.
+- Catalogue complet : livres (ajout, modification, couverture, archivage, import/export CSV), exemplaires, et une page
+  « Auteurs et catégories » (auteurs, catégories, éditeurs en onglets).
+- Abonnements (onglet de la page Adhérents), **personnel**, **paramètres** (identité, logo, règles de prêt), **journal d'activité**, annulation de
   pénalités.
 
 ---
@@ -511,11 +515,11 @@ gestion de bibliotique/
 ### Scénario de démonstration
 
 1. **Visiteur :** page d'accueil → catalogue → rechercher un titre, filtrer par catégorie → ouvrir une fiche livre.
-2. **Adhérent** (`adherent@bibliohub.ma`) : tableau de bord → réserver un livre indisponible (position dans la file)
+2. **Adhérent** (`adherent@bibliohub.ma`) : accueil → réserver un livre indisponible (position dans la file)
    → montrer la carte d'adhérent avec QR code.
 3. **Bibliothécaire** (`bibliothecaire1@bibliohub.ma`) : poste de prêt → nouvel emprunt (montrer le contrôle des
    droits) → retour d'un emprunt en retard → la pénalité est calculée automatiquement → encaisser la pénalité.
-4. **Administrateur** (`admin@bibliohub.ma`) : tableau de bord avec graphiques → modifier une règle de prêt dans
+4. **Administrateur** (`admin@bibliohub.ma`) : Statistiques et rapports (graphiques) → modifier une règle de prêt dans
    Paramètres → ajouter un livre avec sa couverture → exporter un rapport PDF ou Excel → journal d'activité.
 5. **Sécurité (bonus) :** connecté comme adhérent, essayer d'ouvrir `/admin` → accès refusé.
 
@@ -554,6 +558,8 @@ gestion de bibliotique/
 | 11 | [Espace adhérent](docs/espaces/01-espace-adherent.md) | Toutes les fonctions de l'adhérent, règles, démo, questions du jury |
 | 12 | [Espace bibliothécaire](docs/espaces/02-espace-bibliothecaire.md) | Guichet : scan, emprunts, retours, réservations, pénalités, adhérents |
 | 13 | [Espace administrateur](docs/espaces/03-espace-administrateur.md) | Catalogue, personnel, paramètres, journal, droits réservés |
+| 14 | [Simplification](docs/SIMPLIFICATION.md) | Pages regroupées, menus avant / après, résultats des tests |
+| 15 | [Démonstration](docs/DEMONSTRATION.md) | Scénario de présentation en 5 à 10 minutes |
 | — | [Diagrammes UML (présentation)](docs/uml/README.md) | Cas d'utilisation et classes, prêts pour les diapositives |
 | — | [Crédits photographiques](docs/credits-photos.md) | Origine et licences des photos |
 

@@ -15,12 +15,13 @@
 
 ## 1. Le menu de l'espace bibliothécaire
 
+Le menu compte **7 pages**. Les **actions du guichet** (nouvel emprunt, retour, inscription) ne sont plus des
+entrées du menu : ce sont des **boutons** sur le Poste de prêt et en tête des listes concernées.
+
 | Groupe | Menu | Page | À quoi ça sert |
 |---|---|---|---|
-| — | Poste de prêt | `/gestion` | Tableau de bord du jour + scan rapide |
-| Circulation | Nouvel emprunt | `/gestion/emprunts/nouveau` | Prêter un livre en 3 étapes |
-| | Retours | `/gestion/retours` | Enregistrer un retour (pénalité calculée automatiquement) |
-| | Emprunts | `/gestion/emprunts` | Liste de tous les emprunts, prolonger, déclarer perdu, reçus |
+| — | Poste de prêt | `/gestion` | Page d'accueil : scan, boutons Nouvel emprunt / Retour / Inscrire, ce qui demande une action aujourd'hui |
+| Circulation | Emprunts | `/gestion/emprunts` | Liste de tous les emprunts, prolonger, déclarer perdu, reçus. Boutons **Nouvel emprunt** (`/gestion/emprunts/nouveau`) et **Retour** (`/gestion/retours`) |
 | | Réservations | `/gestion/reservations` | Valider ou annuler les réservations, en créer pour un adhérent |
 | | Pénalités | `/gestion/penalites` | Encaisser les pénalités (paiement total ou partiel) + reçu |
 | Fonds et adhérents | Livres | `/gestion/livres` | Consulter le fonds, exporter en CSV, imprimer les étiquettes QR |
@@ -28,7 +29,8 @@
 | Pilotage | Rapports | `/gestion/rapports` | Rapports par période, export PDF ou Excel |
 
 En haut de chaque page : la **recherche rapide** (**Ctrl + K**) pour trouver un livre, un adhérent ou une page,
-et la **cloche** des notifications. Le profil et le mot de passe se gèrent dans « Paramètres du compte ».
+et la **cloche** des notifications. Coordonnées, préférences et mot de passe : **« Mon compte »** (menu du compte,
+en haut à droite).
 
 ---
 
@@ -57,9 +59,11 @@ refusée ou absente, un message explique quoi faire, et la saisie manuelle reste
 
 ## 3. Les pages en détail
 
-### 3.1 Poste de prêt (tableau de bord)
+### 3.1 Poste de prêt (page d'accueil)
 
-**Le scan rapide**, en haut de la page :
+**Trois boutons** en haut : **Nouvel emprunt**, **Retour**, **Inscrire** (un adhérent).
+
+**Le scan rapide** :
 
 | Ce qu'on scanne | Page ouverte |
 |---|---|
@@ -67,16 +71,14 @@ refusée ou absente, un message explique quoi faire, et la saisie manuelle reste
 | Un exemplaire **libre** | **Nouvel emprunt**, avec l'exemplaire déjà choisi |
 | Une **carte d'adhérent** | **Nouvel emprunt**, avec l'adhérent déjà choisi |
 
-**Six chiffres du jour** : emprunts du jour, retours du jour, à rendre aujourd'hui, **en retard**, **réservations
-à valider**, **prêtes à retirer**. Les chiffres « en retard » et « réservations » sont cliquables.
+**Quatre chiffres** : emprunts du jour, retours du jour (avec « à rendre aujourd'hui »), **en retard**,
+**réservations à traiter** (à valider + à retirer). Les chiffres sont cliquables.
 
-**Six listes** :
+**Trois listes**, uniquement ce qui demande une action :
 
-- retours attendus dans les 3 prochains jours ;
 - emprunts en retard, avec le nombre de jours ;
-- emprunts du jour et retours du jour ;
 - réservations à traiter ;
-- derniers adhérents inscrits.
+- retours attendus dans les 3 prochains jours.
 
 ### 3.2 Nouvel emprunt (assistant en 3 étapes)
 
@@ -121,6 +123,9 @@ refusée ou absente, un message explique quoi faire, et la saisie manuelle reste
 > (transaction et verrou en base de données).
 
 ### 3.3 Retours
+
+Ouverte par le bouton **Retour** (Poste de prêt ou liste des Emprunts), ou automatiquement quand on scanne un
+exemplaire emprunté sur le Poste de prêt.
 
 1. **Scanner** l'exemplaire rendu, ou cliquer « Retour » dans la liste « Ou choisir parmi les emprunts en cours »
    (cette liste a sa propre recherche par adhérent ou par titre).
@@ -202,7 +207,7 @@ Un deuxième retour du même exemplaire est refusé : « Cet exemplaire n'est pa
 
 | Action | Effet |
 |---|---|
-| Nouvel emprunt | Ouvre l'assistant d'emprunt |
+| Nouvel emprunt | Ouvre l'assistant d'emprunt **avec cet adhérent déjà choisi** |
 | **Renouveler** | Nouvel abonnement de 12 mois, à partir de la date de fin actuelle (ou d'aujourd'hui si elle est dépassée) |
 | Modifier | Coordonnées et dates |
 | **Carte** | Affiche la carte d'adhérent et l'**imprime** au format carte bancaire |
@@ -249,12 +254,12 @@ Un deuxième retour du même exemplaire est refusé : « Cet exemplaire n'est pa
 
 ## 4. Démonstration conseillée (4 minutes)
 
-1. **Poste de prêt** : présenter les chiffres du jour.
-2. **Nouvel emprunt** :
+1. **Poste de prêt** : présenter les chiffres et les listes « à traiter ».
+2. **Nouvel emprunt** (bouton du Poste de prêt) :
    - **scanner la carte d'adhérent** (QR code affiché sur un téléphone) → l'adhérent est choisi et son
      éligibilité s'affiche ;
    - **scanner un exemplaire** → récapitulatif → **Confirmer** → montrer le **reçu**.
-3. **Retours** : scanner le même exemplaire → choisir l'état → **Enregistrer le retour**. Montrer qu'il n'y a pas
+3. **Retour** : revenir au Poste de prêt et **scanner le même exemplaire** → l'écran de retour s'ouvre → choisir l'état → **Enregistrer le retour**. Montrer qu'il n'y a pas
    de pénalité (aucun retard).
 4. **Emprunts** → filtre « En retard » : montrer les jours de retard et la pénalité estimée.
 5. **Pénalités** → **Encaisser** un paiement partiel → montrer le **reçu** et le « reste dû ».

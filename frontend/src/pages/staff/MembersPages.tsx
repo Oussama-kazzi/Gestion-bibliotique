@@ -15,16 +15,23 @@ import { useToast } from '../../lib/toast'
 import type { Loan, Member, Paginated, Penalty, Reservation } from '../../lib/types'
 import { useBase, useIsAdmin } from './common'
 import { PaymentModal } from './ReservationPenaltyPages'
+import { SubscriptionsPanel } from '../admin/AdminPages'
+import { useSettings } from '../../lib/settings'
+import { RegistrationPanel } from './RegistrationPanel'
+import { Tabs } from '../../components/ui/Tabs'
 
 export function MembersPage() {
   useDocumentTitle('Adhérents')
   const base = useBase()
+  const isAdmin = useIsAdmin()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
+  // Administrateur : un onglet « Abonnements » (historique et recettes) dans la même page
+  const view = params.get('vue') === 'demandes' ? 'demandes' : isAdmin && params.get('vue') === 'abonnements' ? 'abonnements' : 'liste'
   const [search, setSearch] = useState('')
   const debounced = useDebounce(search)
   const [status, setStatus] = useState('')
-  const [sort, setSort] = useState('recent')
+  const [sort, setSort] = useState(() => params.get('sort') ?? 'recent')
   const [page, setPage] = useState(1)
   const { data, loading, error, reload } = useApi<Paginated<Member>>(`/staff/members${query({ q: debounced, status, sort, page })}`)
   const creating = params.get('nouveau') === '1'
@@ -32,6 +39,8 @@ export function MembersPage() {
   return (
     <div>
       <PageHeader title="Adhérents" description={data ? `${data.total} adhérent(s)` : undefined} actions={<Button icon={<UserPlus className="size-4" />} onClick={() => setParams({ nouveau: '1' })}>Inscrire un adhérent</Button>} />
+      {<Tabs label="Vue" value={view} items={[{ key: 'liste', label: 'Liste des adhérents', to: `${base}/adherents` }, { key: 'demandes', label: "Demandes d’inscription", to: `${base}/adherents?vue=demandes` }, ...(isAdmin ? [{ key: 'abonnements', label: 'Abonnements', to: `${base}/adherents?vue=abonnements` }] : [])]} />}
+      {view === 'demandes' ? <RegistrationPanel /> : view === 'abonnements' ? <SubscriptionsPanel /> : <>
       <div className="mb-4 flex flex-wrap gap-2">
         <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1) }} placeholder="Nom, numéro, e-mail, téléphone" className="max-w-xs" />
         <FilterSelect label="Statut" value={status} onChange={(v) => { setStatus(v); setPage(1) }}>
@@ -59,6 +68,7 @@ export function MembersPage() {
         ]}
       />
       <Pagination page={data} onChange={setPage} />
+      </>}
       <MemberFormModal open={creating} onClose={() => setParams({})} onSaved={(m) => { setParams({}); navigate(`${base}/adherents/${m.id}`) }} />
     </div>
   )
@@ -66,6 +76,8 @@ export function MembersPage() {
 
 function MemberFormModal({ open, member, onClose, onSaved }: { open: boolean; member?: Member; onClose: () => void; onSaved: (m: Member) => void }) {
   const toast = useToast()
+  const { settings } = useSettings()
+  const [paid, setPaid] = useState(false)
   const [form, setForm] = useState({
     first_name: member?.first_name ?? '', last_name: member?.last_name ?? '', email: member?.user?.email ?? '',
     phone: member?.phone ?? '', address: member?.address ?? '',
@@ -82,7 +94,7 @@ function MemberFormModal({ open, member, onClose, onSaved }: { open: boolean; me
     try {
       const res = member
         ? await api.put<{ message: string; member: Member }>(`/staff/members/${member.id}`, form)
-        : await api.post<{ message: string; member: Member }>('/staff/members', form)
+        : await api.post<{ message: string; member: Member }>('/staff/members', { ...form, payment_received: paid })
       toast.success(res.message)
       onSaved(res.member)
     } catch (err) {
@@ -93,7 +105,7 @@ function MemberFormModal({ open, member, onClose, onSaved }: { open: boolean; me
 
   return (
     <Modal open={open} onClose={onClose} title={member ? "Modifier l'adhérent" : 'Inscrire un adhérent'} size="lg"
-      footer={<><Button variant="secondary" onClick={onClose}>Annuler</Button><Button onClick={() => submit()} loading={busy}>{member ? 'Enregistrer' : 'Inscrire'}</Button></>}>
+      footer={<><Button variant="secondary" onClick={onClose}>Annuler</Button><Button onClick={() => submit()} disabled={!member && !paid} loading={busy}>{member ? 'Enregistrer' : 'Inscrire'}</Button></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label="Prénom" required value={form.first_name} onChange={set('first_name')} error={error?.field('first_name')} />
@@ -110,6 +122,7 @@ function MemberFormModal({ open, member, onClose, onSaved }: { open: boolean; me
         ) : (
           <Alert tone="info">L'adhésion commence aujourd'hui pour la durée configurée. Un e-mail est envoyé à l'adhérent pour qu'il choisisse son mot de passe.</Alert>
         )}
+        {!member && <label className="block"><input type="checkbox" checked={paid} onChange={e => setPaid(e.target.checked)} /> Je confirme la réception de {formatMoney(settings.membership_fee)} en espèces et approuve l’inscription.</label>}
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Modal>
@@ -165,7 +178,8 @@ export function MemberDetailPage() {
       <PageHeader title={m.full_name} breadcrumbs={[{ label: 'Adhérents', to: `${base}/adherents` }, { label: m.full_name }]}
         description={<span className="flex items-center gap-2"><span className="font-mono">{m.membership_number}</span><Badge tone={memberStatus(m).tone}>{memberStatus(m).label}</Badge></span>}
         actions={<>
-          <ButtonLink to={`${base}/emprunts/nouveau`} icon={<BookMarked className="size-4" />}>Nouvel emprunt</ButtonLink>
+          {/* L'adhérent est déjà choisi dans le formulaire d'emprunt (même chemin qu'un scan de sa carte) */}
+          <ButtonLink to={`${base}/emprunts/nouveau?code=${encodeURIComponent(m.membership_number)}`} icon={<BookMarked className="size-4" />}>Nouvel emprunt</ButtonLink>
           <Button variant="secondary" icon={<RefreshCw className="size-4" />} onClick={() => run(`/staff/members/${m.id}/renew`, { title: "Renouveler l'adhésion ?", message: 'Un nouvel abonnement sera enregistré à partir de la date de fin actuelle (ou d\'aujourd\'hui si elle est dépassée).', confirmLabel: 'Renouveler' })}>Renouveler</Button>
           <Button variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>Modifier</Button>
           <Button variant="secondary" icon={<Printer className="size-4" />} onClick={() => setPrinting(true)}>Carte</Button>
@@ -193,12 +207,7 @@ export function MemberDetailPage() {
       </div>
 
       <div className="mt-6">
-        <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
-          {tabs.map((t) => (
-            <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-              className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${tab === t.key ? 'border-brand-600 text-brand-700 dark:text-brand-300' : 'border-transparent text-ink-2 hover:text-ink'}`}>{t.label}</button>
-          ))}
-        </div>
+        <Tabs label="Dossier de l'adhérent" items={tabs} value={tab} onChange={setTab} />
         {tab === 'loans' && <DataTable rowKey={(l) => l.id} rows={data.loans} empty={{ title: 'Aucun emprunt' }} columns={[
           { header: 'Livre', cell: (l) => <span className="font-medium">{l.copy?.book?.title}</span> },
           { header: 'Emprunté', cell: (l) => formatDate(l.borrowed_at) },

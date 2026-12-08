@@ -1,5 +1,5 @@
 import { FileSpreadsheet, FileText } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/Card'
 import { Alert, EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
@@ -8,6 +8,10 @@ import { download, query } from '../../lib/api'
 import { useApi, useDocumentTitle } from '../../lib/hooks'
 import { useToast } from '../../lib/toast'
 import { useIsAdmin } from './common'
+import { useSearchParams } from 'react-router'
+import { Tabs } from '../../components/ui/Tabs'
+// Graphiques chargés seulement quand l'administrateur ouvre la vue d'ensemble
+const AdminOverview = lazy(async () => ({ default: (await import('../admin/AdminOverview')).AdminOverview }))
 
 const TYPES = [
   ['emprunts', 'Emprunts'], ['retours', 'Retours'], ['retards', 'Emprunts en retard'], ['inventaire', 'Inventaire des exemplaires'],
@@ -18,9 +22,24 @@ const FINANCIAL = ['penalites', 'paiements']
 
 interface Report { title: string; period: string; columns: Record<string, string>; rows: Record<string, string | number>[] }
 
+// Administrateur : deux onglets, « Vue d'ensemble » (chiffres clés et graphiques) et « Rapports détaillés » (tableaux exportables).
+// Bibliothécaire : uniquement les rapports détaillés, sans les rapports financiers.
 export function ReportsPage() {
-  useDocumentTitle('Rapports')
   const isAdmin = useIsAdmin()
+  const [params] = useSearchParams()
+  const view = isAdmin && params.get('vue') !== 'rapports' ? 'ensemble' : 'rapports'
+  useDocumentTitle(isAdmin ? 'Statistiques et rapports' : 'Rapports')
+  return (
+    <div>
+      <PageHeader title={isAdmin ? 'Statistiques et rapports' : 'Rapports'}
+        description={isAdmin ? "Vue d'ensemble de l'activité et rapports détaillés par période (export PDF ou Excel)." : 'Données réelles de la base, filtrées par période. Export PDF ou Excel.'} />
+      {isAdmin && <Tabs label="Vue" value={view} items={[{ key: 'ensemble', label: "Vue d'ensemble", to: '/admin/rapports' }, { key: 'rapports', label: 'Rapports détaillés', to: '/admin/rapports?vue=rapports' }]} />}
+      {view === 'ensemble' ? <Suspense fallback={<Skeleton className="h-80" />}><AdminOverview /></Suspense> : <DetailedReports isAdmin={isAdmin} />}
+    </div>
+  )
+}
+
+function DetailedReports({ isAdmin }: { isAdmin: boolean }) {
   const toast = useToast()
   const firstOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toLocaleDateString('en-CA')
   const [type, setType] = useState('emprunts')
@@ -39,17 +58,16 @@ export function ReportsPage() {
 
   return (
     <div>
-      <PageHeader title="Rapports" description="Données réelles de la base, filtrées par période. Export PDF ou Excel."
-        actions={<>
-          <Button variant="secondary" icon={<FileText className="size-4" />} loading={exporting === 'pdf'} onClick={() => exportAs('pdf')}>PDF</Button>
-          <Button variant="secondary" icon={<FileSpreadsheet className="size-4" />} loading={exporting === 'xlsx'} onClick={() => exportAs('xlsx')}>Excel</Button>
-        </>} />
-      <div className="mb-5 grid gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-3">
+      <div className="mb-5 grid items-end gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
         <Select label="Rapport" value={type} onChange={(e) => setType(e.target.value)}>
           {TYPES.filter(([k]) => isAdmin || !FINANCIAL.includes(k)).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Select>
         <Input label="Du" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Input label="Au" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <div className="flex gap-2">
+          <Button variant="secondary" icon={<FileText className="size-4" />} loading={exporting === 'pdf'} onClick={() => exportAs('pdf')}>PDF</Button>
+          <Button variant="secondary" icon={<FileSpreadsheet className="size-4" />} loading={exporting === 'xlsx'} onClick={() => exportAs('xlsx')}>Excel</Button>
+        </div>
       </div>
       {!isAdmin && <div className="mb-4"><Alert tone="info">Les rapports financiers (pénalités, paiements) sont réservés à l'administrateur.</Alert></div>}
       {error ? <ErrorState message={error.message} onRetry={reload} /> : loading && !data ? <Skeleton className="h-80" /> : data && (

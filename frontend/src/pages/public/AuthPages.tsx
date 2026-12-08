@@ -1,5 +1,5 @@
 import { KeyRound, LogIn, Mail, UserPlus } from 'lucide-react'
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Feedback'
@@ -9,6 +9,7 @@ import { homeFor, useAuth } from '../../lib/auth'
 import { useDocumentTitle } from '../../lib/hooks'
 import { gsap, MQ, motion, useGSAP } from '../../lib/motion'
 import { photo } from '../../lib/photos'
+import { paymentLabels } from '../../lib/registration'
 import { useSettings } from '../../lib/settings'
 
 function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) {
@@ -125,12 +126,24 @@ function DemoAccounts({ onPick }: { onPick: (email: string, password: string) =>
 
 export function RegisterPage() {
   useDocumentTitle('Inscription')
-  const { register } = useAuth()
+  const [method, setMethod] = useState('cash')
+  const [proof, setProof] = useState<File | null>(null)
+  const token = window.location.hash.slice(1)
+  const [status, setStatus] = useState<{ status: string; payment_status: string; reason: string | null } | null>(null)
+  const [refresh, setRefresh] = useState(0)
   const { settings } = useSettings()
   const navigate = useNavigate()
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', address: '', password: '', password_confirmation: '' })
   const [error, setError] = useState<ApiError | null>(null)
   const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!token) return
+    let active = true
+    api.post<NonNullable<typeof status>>('/registration-status', { token })
+      .then(result => { if (active) setStatus(result) })
+      .catch(err => { if (active) setError(err) })
+    return () => { active = false }
+  }, [token, refresh])
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value })
 
   const submit = async (e: FormEvent) => {
@@ -138,8 +151,12 @@ export function RegisterPage() {
     setBusy(true)
     setError(null)
     try {
-      await register(form)
-      navigate('/espace', { replace: true })
+      const body = new FormData()
+      Object.entries(form).forEach(([key, value]) => body.append(key, value))
+      body.append('method', method)
+      if (method === 'transfer' && proof) body.append('proof', proof)
+      const result = await api.post<{token: string}>('/register', body)
+      navigate('/inscription#' + result.token, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, 'Erreur inattendue.'))
     } finally {
@@ -147,10 +164,21 @@ export function RegisterPage() {
     }
   }
 
+  if (token) return <AuthShell title="Suivi de votre demande" subtitle="Conservez ce lien personnel pour consulter votre dossier.">
+    <div className="space-y-4" aria-live="polite">
+      {status?.status === 'pending' && <p>Votre demande d'inscription a bien été reçue. Votre compte sera activé après confirmation du paiement et validation par notre équipe.</p>}
+      {status?.status === 'approved' && <p>Inscription approuvée. <Link to="/connexion">Connectez-vous</Link> pour accéder à votre carte.</p>}
+      {status?.status === 'rejected' && <p>Demande refusée. {status.reason} · {status.payment_status === 'confirmed' ? 'Contactez le guichet pour votre paiement.' : <a href="/inscription">Soumettre une nouvelle demande avec les mêmes identifiants</a>}</p>}
+      {status && <p>Paiement · {paymentLabels[status.payment_status]}</p>}
+      {error && <Alert tone="danger">{error.message}</Alert>}
+      <Button onClick={() => { setError(null); setRefresh(v => v + 1) }}>Actualiser</Button>
+    </div>
+  </AuthShell>
+
   return (
     <AuthShell
       title="Créer un compte"
-      subtitle={`Adhésion valable ${settings.membership_duration_months} mois. Vous pourrez réserver dès maintenant.`}
+      subtitle={`Adhésion de ${settings.membership_duration_months} mois · ${settings.membership_fee} MAD`}
       footer={<>Déjà inscrit ? <Link to="/connexion" className="font-medium text-brand-600 hover:underline">Connectez-vous</Link></>}
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
@@ -166,6 +194,14 @@ export function RegisterPage() {
         </div>
         <PasswordInput label="Mot de passe" required autoComplete="new-password" value={form.password} onChange={set('password')} error={error?.field('password')} hint="8 caractères minimum, avec des lettres et des chiffres." />
         <PasswordInput label="Confirmer le mot de passe" required autoComplete="new-password" value={form.password_confirmation} onChange={set('password_confirmation')} />
+        <label className="block">Mode de paiement
+          <select className="block w-full rounded-xl border border-line bg-surface p-3" value={method} onChange={e => setMethod(e.target.value)}>
+            <option value="cash">Espèces au guichet</option><option value="transfer" disabled={!settings.bank_details}>Virement bancaire</option>
+          </select>
+        </label>
+        {method === 'cash' ? <p>Réglez {settings.membership_fee} MAD au guichet de la bibliothèque.</p> :
+          <><p>{settings.bank_details}</p><Input label="Justificatif de paiement (PDF, JPG ou PNG, 512 Ko maximum)" type="file" accept="application/pdf,image/jpeg,image/png" onChange={e => setProof(e.target.files?.[0] ?? null)} error={error?.field('proof')} /></>}
+        {error?.field('method') && <Alert tone="danger">{error.field('method')}</Alert>}
         <Button type="submit" className="w-full rounded-full" size="lg" loading={busy} icon={<UserPlus className="size-4" />}>Créer mon compte</Button>
       </form>
     </AuthShell>

@@ -4,13 +4,13 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-rou
 import { homeFor, useAuth } from '../../lib/auth'
 import { gsap, MQ, motion, ScrollTrigger, useGSAP } from '../../lib/motion'
 import { useSettings } from '../../lib/settings'
+import { Chatbot } from '../Chatbot'
 import { Logo, SkipLink } from './Shared'
 
 const links = [
   { to: '/', label: 'Accueil', end: true },
   { to: '/catalogue', label: 'Catalogue', end: false },
   { to: '/categories', label: 'Catégories', end: false },
-  { to: '/nouveautes', label: 'Nouveautés', end: false },
   { to: '/a-propos', label: 'À propos', end: false },
   { to: '/contact', label: 'Contact', end: false },
 ]
@@ -160,6 +160,7 @@ export function PublicLayout() {
       </main>
 
       <Footer />
+      <Chatbot />
     </div>
   )
 }

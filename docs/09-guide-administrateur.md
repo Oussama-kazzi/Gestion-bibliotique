@@ -1,13 +1,13 @@
 # 9. Guide administrateur (`/admin`)
 
-L'administrateur dispose de toutes les fonctions du bibliothécaire (menu « Circulation » et « Poste de prêt ») et des
-fonctions ci-dessous.
+L'administrateur dispose de toutes les fonctions du bibliothécaire (le **Poste de prêt** est aussi sa page d'accueil,
+puis le menu « Circulation ») et des fonctions ci-dessous.
 
-## 9.1 Tableau de bord
-Indicateurs calculés en direct : livres, exemplaires (disponibles / empruntés), adhérents (actifs), emprunts en cours et en
-retard, réservations en attente, pénalités impayées et encaissées. Graphiques : emprunts et retours par mois, nouveaux
-adhérents par mois, livres et catégories les plus empruntés, répartition des exemplaires par statut. Chaque graphique a
-un lien « Voir les données sous forme de tableau ».
+## 9.1 Statistiques et rapports
+Onglet **Vue d'ensemble** : six indicateurs calculés en direct (livres et exemplaires disponibles, adhérents actifs,
+emprunts en cours dont en retard, réservations en attente, pénalités impayées, pénalités encaissées) et trois graphiques
+(emprunts et retours par mois, livres et catégories les plus empruntés). Chaque graphique a un lien « Voir les données
+sous forme de tableau ». Onglet **Rapports détaillés** : rapports par période, export PDF ou Excel.
 
 ## 9.2 Catalogue
 - **Livres → Ajouter un livre** : titre, ISBN (un avertissement apparaît si l'ISBN existe déjà), un ou plusieurs auteurs,
@@ -18,11 +18,12 @@ un lien « Voir les données sous forme de tableau ».
   le statut (disponible, maintenance, perdu, archivé), imprimer l'étiquette QR code, supprimer (jamais emprunté).
 - **Importer CSV** : séparateur `;`, colonnes obligatoires `isbn;titre;auteurs;categorie` (auteurs séparés par `|`),
   facultatives `editeur;date_publication;langue;pages;emplacement;description`. Le plus simple : partir d'un **Export CSV**.
-- **Auteurs, Catégories, Éditeurs** : ajout, modification, suppression (impossible si des livres y sont liés).
+- **Auteurs et catégories** (une page, trois onglets : Auteurs, Catégories, Éditeurs) : ajout, modification,
+  suppression (impossible si des livres y sont liés).
 
 ## 9.3 Adhérents et abonnements
 - Suppression d'un adhérent : seulement s'il n'a ni emprunt ni pénalité ; sinon le **suspendre**.
-- **Abonnements** : historique des inscriptions et renouvellements, adhésions qui expirent dans 30 jours, recettes de l'année.
+- **Abonnements** (onglet de la page Adhérents) : historique des inscriptions et renouvellements, adhésions qui expirent dans 30 jours, recettes de l'année.
 
 ## 9.4 Pénalités
 L'administrateur peut **annuler** une pénalité impayée ; un motif d'au moins 5 caractères est obligatoire et l'opération

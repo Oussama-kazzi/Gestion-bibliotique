@@ -161,3 +161,20 @@ test.describe('site public', () => {
     await expectAccessible(page)
   })
 })
+
+test.describe('carte cookies', () => {
+  test.use({ storageState: { cookies: [], origins: [] } }) // premier passage : rien n'a encore été accepté
+
+  test("affichée au premier passage, détail dépliable, ne revient plus une fois acceptée", async ({ page }) => {
+    await page.goto('/')
+    const card = page.getByRole('region', { name: 'Information sur les cookies' })
+    await expect(card).toBeVisible()
+    await card.getByRole('button', { name: 'En savoir plus' }).click()
+    await expect(card.getByText('XSRF-TOKEN')).toBeVisible()
+    await card.getByRole('button', { name: "J'ai compris" }).click()
+    await expect(card).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(card).toHaveCount(0)
+  })
+})

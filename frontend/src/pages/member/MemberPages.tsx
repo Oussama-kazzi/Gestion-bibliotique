@@ -10,6 +10,7 @@ import { Alert, Badge, EmptyState, ErrorState, PageSkeleton, Skeleton } from '..
 import { FilterSelect } from '../../components/ui/Form'
 import { useConfirm } from '../../components/ui/Modal'
 import { DataTable, Pagination } from '../../components/ui/Table'
+import { Tabs } from '../../components/ui/Tabs'
 import { api, query } from '../../lib/api'
 import { authorsOf, daysUntil, formatDate, formatDateTime, formatMoney, loanStatus, paymentMethod, penaltyStatus, penaltyType, reservationStatus } from '../../lib/format'
 import { useApi, useDocumentTitle } from '../../lib/hooks'
@@ -17,9 +18,21 @@ import { useSettings } from '../../lib/settings'
 import { useToast } from '../../lib/toast'
 import type { Book, Loan, Member, Paginated, Penalty, Reservation } from '../../lib/types'
 
-export function MyLoansPage() {
-  useDocumentTitle('Mes emprunts')
+// « Mes emprunts » : deux onglets, les emprunts et les pénalités (qui viennent toujours d'un emprunt).
+// /espace/emprunts et /espace/penalites restent deux adresses : les notifications envoyées y renvoient.
+export function MyLoansPage({ tab = 'emprunts' }: { tab?: 'emprunts' | 'penalites' }) {
+  useDocumentTitle(tab === 'penalites' ? 'Mes pénalités' : 'Mes emprunts')
   const { settings } = useSettings()
+  return (
+    <div>
+      <PageHeader title="Mes emprunts" description={`Durée de prêt : ${settings.loan_duration_days} jours · Pénalité de retard : ${formatMoney(settings.daily_penalty_rate)} par jour.`} />
+      <Tabs label="Mes emprunts" value={tab} items={[{ key: 'emprunts', label: 'Emprunts', to: '/espace/emprunts' }, { key: 'penalites', label: 'Pénalités', to: '/espace/penalites' }]} />
+      {tab === 'penalites' ? <PenaltiesPanel /> : <LoansPanel />}
+    </div>
+  )
+}
+
+function LoansPanel() {
   const toast = useToast()
   const confirm = useConfirm()
   const [status, setStatus] = useState('actifs')
@@ -37,10 +50,11 @@ export function MyLoansPage() {
 
   return (
     <div>
-      <PageHeader title="Mes emprunts" description={`Durée de prêt : ${settings.loan_duration_days} jours · Pénalité de retard : ${formatMoney(settings.daily_penalty_rate)} par jour.`}
-        actions={<FilterSelect label="Afficher" value={status} onChange={(v) => { setStatus(v); setPage(1) }}>
+      <div className="mb-4 flex justify-end">
+        <FilterSelect label="Afficher" value={status} onChange={(v) => { setStatus(v); setPage(1) }}>
           <option value="actifs">En cours</option><option value="historique">Historique</option><option value="">Tous</option>
-        </FilterSelect>} />
+        </FilterSelect>
+      </div>
       <DataTable
         rowKey={(l) => l.id}
         rows={data?.data}
@@ -115,8 +129,7 @@ export function MyReservationsPage() {
   )
 }
 
-export function MyPenaltiesPage() {
-  useDocumentTitle('Mes pénalités')
+function PenaltiesPanel() {
   const { data, loading, error, reload } = useApi<{ penalties: Penalty[]; unpaid_total: number }>('/me/penalties')
   if (loading && !data) return <PageSkeleton />
   if (error || !data) return <ErrorState message={error?.message ?? 'Erreur'} onRetry={reload} />
@@ -124,7 +137,7 @@ export function MyPenaltiesPage() {
 
   return (
     <div>
-      <PageHeader title="Mes pénalités" description="Les pénalités se règlent à l'accueil de la bibliothèque (espèces, carte ou virement)." />
+      <p className="mb-4 text-sm text-ink-2">Les pénalités se règlent à l'accueil de la bibliothèque (espèces, carte ou virement).</p>
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <StatCard label="Reste à payer" value={formatMoney(data.unpaid_total)} tone={data.unpaid_total > 0 ? 'danger' : 'success'} icon={<span className="text-sm font-bold">MAD</span>} />
         <StatCard label="Déjà payé" value={formatMoney(paid)} tone="neutral" icon={<span className="text-sm font-bold">MAD</span>} />

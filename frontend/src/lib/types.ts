@@ -181,6 +181,7 @@ export interface PublicSettings {
   max_active_loans: number
   daily_penalty_rate: number
   reservation_pickup_days: number
+  bank_details?: string
   membership_fee: number
   membership_duration_months: number
   currency: string

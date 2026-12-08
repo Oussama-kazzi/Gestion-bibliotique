@@ -69,8 +69,9 @@ export function NotificationsPage() {
   )
 }
 
-export function ProfilePage() {
-  useDocumentTitle('Mon profil')
+// « Mon compte » : coordonnées, photo de carte, préférences et mot de passe sur une seule page
+export function AccountPage() {
+  useDocumentTitle('Mon compte')
   const { user, setUser } = useAuth()
   const toast = useToast()
   const member = user?.member
@@ -109,8 +110,8 @@ export function ProfilePage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Mon profil" description={`Compte ${user.role_label.toLowerCase()}`} />
-      <Card>
+      <PageHeader title="Mon compte" description={<>Coordonnées, notifications et mot de passe · <Badge tone="brand">{user.role_label}</Badge></>} />
+      <Card title="Coordonnées">
         <form onSubmit={submit} className="space-y-4" noValidate>
           {member ? (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -140,12 +141,12 @@ export function ProfilePage() {
           </div>
         </Card>
       )}
+      <SecuritySection />
     </div>
   )
 }
 
-export function AccountSettingsPage() {
-  useDocumentTitle('Paramètres du compte')
+function SecuritySection() {
   const { user, setUser } = useAuth()
   const toast = useToast()
   const [pwd, setPwd] = useState({ current_password: '', password: '', password_confirmation: '' })
@@ -177,8 +178,7 @@ export function AccountSettingsPage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <PageHeader title="Paramètres" description="Notifications et sécurité de votre compte." />
+    <div className="mt-6 space-y-6">
       <Card title="Notifications">
         <Checkbox label="Recevoir aussi les notifications par e-mail (rappels, réservations disponibles, retards…)" checked={user.email_notifications} onChange={(e) => savePrefs({ email_notifications: e.target.checked })} />
         <p className="mt-2 text-xs text-ink-3">Les notifications restent toujours visibles dans l'application.</p>
@@ -193,7 +193,6 @@ export function AccountSettingsPage() {
           <div className="flex justify-end"><Button type="submit" loading={busy}>Modifier le mot de passe</Button></div>
         </form>
       </Card>
-      <p className="text-xs text-ink-3">Rôle : <Badge tone="brand">{user.role_label}</Badge></p>
     </div>
   )
 }

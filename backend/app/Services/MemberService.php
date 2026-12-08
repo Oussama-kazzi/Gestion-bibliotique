@@ -21,10 +21,10 @@ class MemberService
      * Si aucun mot de passe n'est fourni (inscription au guichet), un mot de passe aléatoire est
      * généré : l'adhérent choisira le sien avec "Mot de passe oublié".
      */
-    public function register(array $data, ?string $password = null, ?User $createdBy = null): Member
+    public function register(array $data, ?string $password = null, ?User $createdBy = null, ?User $applicant = null): Member
     {
-        $member = DB::transaction(function () use ($data, $password, $createdBy) {
-            $user = User::create([
+        $member = DB::transaction(function () use ($data, $password, $createdBy, $applicant) {
+            $user = $applicant ?? User::create([
                 'role_id' => Role::idFor(User::MEMBER),
                 'name' => $data['first_name'].' '.$data['last_name'],
                 'email' => $data['email'],
@@ -53,18 +53,19 @@ class MemberService
 
             Subscription::create([
                 'member_id' => $member->id, 'starts_at' => $start, 'ends_at' => $end,
-                'amount' => Settings::get('membership_fee'), 'type' => 'inscription', 'created_by' => $createdBy?->id,
+                'amount' => $data['amount'] ?? Settings::get('membership_fee'), 'type' => 'inscription', 'created_by' => $createdBy?->id,
             ]);
 
             return $member;
         });
 
         ActivityLog::record('adherent.creation', "Inscription de l'adhérent {$member->full_name} ({$member->membership_number})", $member);
-        $member->user->notify(new LibraryNotification(
+        $welcome = new LibraryNotification(
             'inscription', 'Bienvenue !',
             "Votre inscription est confirmée. Votre numéro d'adhérent est {$member->membership_number}. Elle est valable jusqu'au {$member->expires_at->format('d/m/Y')}.",
             '/espace/carte'
-        ));
+        );
+        DB::afterCommit(fn () => rescue(fn () => $member->user->notify($welcome)));
 
         return $member;
     }

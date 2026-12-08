@@ -14,13 +14,9 @@
 
 ## 1. Devenir adhérent
 
-Deux façons de s'inscrire :
+En ligne, le lecteur remplit le formulaire et choisit son mode de paiement. Il peut consulter son dossier avec son lien personnel. Au guichet, le personnel peut confirmer les espèces et approuver l’inscription en une seule opération. [Parcours détaillé](../VALIDATION-INSCRIPTION.md).
 
-1. **En ligne** : page « S'inscrire » du site public (prénom, nom, e-mail, téléphone, adresse, mot de passe).
-2. **Au guichet** : le bibliothécaire crée le compte ; l'adhérent choisit ensuite son mot de passe avec
-   « Mot de passe oublié ».
-
-Dans les deux cas, l'application crée **automatiquement** :
+Une fois le paiement confirmé et l’inscription approuvée, le lecteur dispose des éléments suivants.
 
 - le compte utilisateur et la **fiche adhérent** ;
 - un **numéro d'adhérent** unique au format `BH-000042` ;
@@ -32,29 +28,32 @@ Dans les deux cas, l'application crée **automatiquement** :
 
 ## 2. Le menu de l'espace adhérent
 
+Le menu compte **7 entrées**, sans sous-titres :
+
 | Menu | Page | À quoi ça sert |
 |---|---|---|
-| Mon tableau de bord | `/espace` | Vue d'ensemble : alertes, chiffres clés, emprunts, recommandations |
+| Accueil | `/espace` | L'essentiel : alertes, chiffres clés, livres en cours, suggestions |
 | Catalogue | `/espace/catalogue` | Chercher un livre, le réserver, l'ajouter aux favoris |
-| Mes emprunts | `/espace/emprunts` | Emprunts en cours et historique, demande de prolongation |
+| Mes emprunts | `/espace/emprunts` | Onglet **Emprunts** (en cours, historique, prolongation) et onglet **Pénalités** (`/espace/penalites`) |
 | Mes réservations | `/espace/reservations` | Suivi des réservations et place dans la file d'attente |
-| Mes pénalités | `/espace/penalites` | Montants dus, déjà payés, détail des paiements |
 | Mes favoris | `/espace/favoris` | Livres mis de côté pour plus tard |
 | Ma carte | `/espace/carte` | Carte d'adhérent numérique avec QR code, imprimable |
-| Mes notifications | `/espace/notifications` | Historique des messages de la bibliothèque |
-| Mon profil | `/espace/profil` | Coordonnées et photo de la carte |
-| Paramètres | `/espace/parametres` | Notifications par e-mail et mot de passe |
+| Mon compte | `/espace/profil` | Coordonnées, photo de la carte, notifications par e-mail, mot de passe |
 
 En haut de chaque page : une **barre de recherche rapide** (raccourci **Ctrl + K**) pour aller directement à un
-livre ou à une page, et une **cloche** pour les notifications non lues.
+livre ou à une page, et une **cloche** qui montre les dernières notifications ; son lien « Voir tout
+l'historique » ouvre la page complète `/espace/notifications`.
+
+> L'ancienne adresse `/espace/parametres` redirige vers « Mon compte ». Les liens des notifications déjà
+> envoyées (`/espace/penalites`, `/espace/carte`…) fonctionnent toujours.
 
 ---
 
 ## 3. Les pages en détail
 
-### 3.1 Mon tableau de bord
+### 3.1 Accueil
 
-C'est la première page après la connexion. Elle affiche :
+C'est la première page après la connexion. Elle ne montre que l'essentiel (le détail est dans les autres pages) :
 
 - **Des alertes en haut, seulement quand c'est utile :**
   - un emprunt est **en retard** → alerte rouge (« une pénalité s'applique chaque jour ») ;
@@ -63,11 +62,8 @@ C'est la première page après la connexion. Elle affiche :
 - **Quatre chiffres clés (cliquables)** : emprunts en cours, emprunts en retard, réservations actives,
   pénalités à régler (en MAD).
 - **Mes emprunts en cours**, avec une **barre de progression** qui montre le temps écoulé depuis l'emprunt.
-- **Mon adhésion** : numéro, dates de validité, lien vers la carte.
-- **Mes réservations actives.**
 - **Recommandé pour vous** : 6 livres choisis automatiquement dans les **3 catégories que l'adhérent emprunte
   le plus**, en excluant ceux qu'il a déjà lus, classés par popularité.
-- **Mes favoris** et **Mes dernières lectures** (historique).
 
 ### 3.2 Catalogue et fiche d'un livre
 
@@ -90,7 +86,7 @@ Et il peut :
 - **Réserver** le livre (voir 3.4) ;
 - **Ajouter aux favoris / Retirer des favoris**.
 
-### 3.3 Mes emprunts
+### 3.3 Mes emprunts (onglet « Emprunts »)
 
 - **Filtre** : En cours / Historique / Tous.
 - **Pour chaque emprunt** : livre, date d'emprunt, **date de retour prévue** avec un compte à rebours
@@ -136,7 +132,9 @@ L'adhérent vient le chercher  →  Terminée (le prêt est enregistré au guich
 « **Position 2 dans la file** » ou « **À retirer avant le …** ». Le bouton **Annuler** (avec confirmation) libère
 la place.
 
-### 3.5 Mes pénalités
+### 3.5 Mes pénalités (onglet « Pénalités » de Mes emprunts)
+
+Une pénalité vient toujours d'un emprunt (retard ou perte) : elle est donc un onglet de « Mes emprunts ».
 
 - **Deux compteurs** : « **Reste à payer** » et « **Déjà payé** ».
 - **Pour chaque pénalité** : type (**retard** ou **perte**), livre concerné, date, nombre de jours de retard,
@@ -171,9 +169,11 @@ de lecture.
   Il faut cocher « Graphiques d'arrière-plan » et garder l'échelle à 100 %.
 - **Adhésion expirée ou compte suspendu :** un avertissement demande de renouveler l'adhésion à l'accueil.
 
-### 3.8 Mes notifications
+### 3.8 Notifications (cloche)
 
-- **Historique complet**, avec un filtre « Toutes / Non lues » et un bouton « Tout marquer comme lu ».
+- La **cloche** affiche le nombre de notifications non lues et les dernières reçues.
+- « **Voir tout l'historique** » ouvre la page complète (`/espace/notifications`) :
+  **historique complet**, avec un filtre « Toutes / Non lues » et un bouton « Tout marquer comme lu ».
 - Un clic sur une notification ouvre la page concernée.
 
 **Les notifications que l'adhérent reçoit :**
@@ -192,17 +192,24 @@ de lecture.
 
 Les rappels et retards sont envoyés par une **tâche automatique** qui tourne **chaque nuit**.
 
-### 3.9 Mon profil et Paramètres
+### 3.9 Mon compte
 
-**Mon profil :**
+Une seule page, en quatre blocs :
 
-- modifier prénom, nom, e-mail, téléphone et adresse ;
-- **ajouter une photo**, qui apparaît sur la carte d'adhérent.
+- **Coordonnées** : prénom, nom, e-mail, téléphone et adresse ;
+- **Photo de la carte d'adhérent** ;
+- **Notifications** : activer ou désactiver les **notifications par e-mail** (en plus des notifications dans l'application) ;
+- **Changer le mot de passe** (l'ancien mot de passe est demandé).
 
-**Paramètres :**
+### 3.10 Assistant virtuel (bouton en bas à droite)
 
-- activer ou désactiver les **notifications par e-mail** (en plus des notifications dans l'application) ;
-- **changer le mot de passe** (l'ancien mot de passe est demandé).
+Présent sur toutes les pages de l'espace adhérent (et du site public), sans entrée dans le menu. L'adhérent pose une question en français, en arabe ou en darija :
+- « L'Étranger est-il disponible ? » ;
+- « livres de Victor Hugo » ;
+- « ch7al l'adhésion ? » ;
+- « où se trouve ce livre ? ».
+
+L'assistant répond à partir du catalogue en temps réel. Les cartes de livres ouvrent la fiche dans l'espace adhérent, d'où l'on peut réserver. Il ne fait que consulter : il ne réserve pas et ne prolonge pas à la place de l'adhérent. Détails techniques : [docs/CHATBOT.md](../CHATBOT.md).
 
 ---
 
@@ -223,11 +230,11 @@ Durée normale d'un prêt : **14 jours**. Toutes ces valeurs sont réglables par
 
 ## 5. Démonstration conseillée (3 minutes)
 
-1. Se connecter avec le compte adhérent → montrer le **tableau de bord** (alertes, chiffres, recommandations).
+1. Se connecter avec le compte adhérent → montrer l'**Accueil** (alertes, chiffres, recommandations).
 2. **Catalogue** → filtrer « Disponibles uniquement » → ouvrir un livre → **Réserver** et **Ajouter aux favoris**.
 3. **Mes réservations** → montrer le statut « En attente » et le bouton Annuler.
 4. **Mes emprunts** → montrer le compte à rebours et cliquer **Prolonger** (accepté ou refusé avec la raison).
-5. **Mes pénalités** → expliquer le calcul (5 MAD/jour) et le blocage au-delà de 50 MAD.
+5. Onglet **Pénalités** de « Mes emprunts » → expliquer le calcul (5 MAD/jour) et le blocage au-delà de 50 MAD.
 6. **Ma carte** → montrer le QR code et l'**impression** au format carte bancaire.
 
 ## 6. Questions possibles du jury
@@ -248,7 +255,8 @@ Durée normale d'un prêt : **14 jours**. Toutes ces valeurs sont réglables par
 | Pages de l'espace adhérent | `frontend/src/pages/member/MemberDashboard.tsx`, `frontend/src/pages/member/MemberPages.tsx` |
 | Fiche livre (Réserver, Favoris) | `frontend/src/pages/public/BookDetailsPage.tsx` |
 | Carte d'adhérent | `frontend/src/components/MemberCard.tsx` |
-| Profil, paramètres, notifications | `frontend/src/pages/AccountPages.tsx` |
+| Mon compte, notifications | `frontend/src/pages/AccountPages.tsx` |
+| Onglets (composant commun) | `frontend/src/components/ui/Tabs.tsx` |
 | API de l'adhérent (`/api/me/...`) | `backend/app/Http/Controllers/MeController.php` |
 | Règles (prolongation, réservation) | `backend/app/Services/LoanService.php`, `backend/app/Services/ReservationService.php` |
 | Rappels et retards de la nuit | `backend/app/Console/Commands/DailyTasks.php` |

@@ -243,24 +243,58 @@ paths:
   /api/register:
     post:
       tags: [Authentification]
-      summary: Inscription en ligne d'un adhérent (crée le compte, la fiche adhérent et l'abonnement)
+      summary: Déposer une demande et obtenir le jeton de suivi
       security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [first_name, last_name, email, password, password_confirmation, method]
+              properties:
+                first_name: { type: string }
+                last_name: { type: string }
+                email: { type: string }
+                method: { type: string, enum: [cash, transfer] }
+                proof: { type: string, format: binary, description: 'Virement uniquement. PDF, JPG ou PNG de 512 Ko maximum.' }
+                phone: { type: string }
+                address: { type: string }
+                password: { type: string, description: '8 caractères min., lettres et chiffres' }
+                password_confirmation: { type: string }
+      responses: { '201': { description: Demande reçue et jeton personnel de suivi }, '422': { $ref: '#/components/responses/Validation' } }
+  /api/registration-status:
+    post:
+      tags: [Authentification]
+      summary: Suivre une demande avec son jeton personnel
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [token], properties: { token: { type: string } } }
+      responses: { '200': { description: Statuts et motif éventuel }, '404': { description: Demande introuvable } }
+  /api/staff/registrations:
+    get: { tags: [Personnel — adhérents et catalogue], summary: Consulter les demandes, responses: { '200': { description: Liste paginée } } }
+  /api/staff/registrations/{id}/proof:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { tags: [Personnel — adhérents et catalogue], summary: Télécharger un justificatif privé, responses: { '200': { description: Justificatif }, '404': { description: Aucun justificatif } } }
+  /api/staff/registrations/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    post:
+      tags: [Personnel — adhérents et catalogue]
+      summary: Confirmer le paiement ou décider de l’inscription
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [first_name, last_name, email, password, password_confirmation]
+              required: [action]
               properties:
-                first_name: { type: string }
-                last_name: { type: string }
-                email: { type: string }
-                phone: { type: string }
-                address: { type: string }
-                password: { type: string, description: '8 caractères min., lettres et chiffres' }
-                password_confirmation: { type: string }
-      responses: { '201': { description: Inscrit et connecté }, '422': { $ref: '#/components/responses/Validation' } }
+                action: { type: string, enum: [confirm, approve, reject] }
+                reason: { type: string, description: Obligatoire pour un refus }
+      responses: { '204': { description: Décision enregistrée }, '409': { description: Déjà traité }, '422': { description: Paiement ou motif manquant } }
   /api/logout:
     post: { tags: [Authentification], summary: Déconnexion, responses: { '200': { description: OK } } }
   /api/user:
@@ -277,7 +311,7 @@ paths:
   /api/profile/preferences:
     put: { tags: [Profil et notifications], summary: Thème et notifications par e-mail, responses: { '200': { description: OK } } }
   /api/profile/photo:
-    post: { tags: [Profil et notifications], summary: Photo de la carte (JPG/PNG/WEBP, 2 Mo), responses: { '200': { description: OK } } }
+    post: { tags: [Profil et notifications], summary: Photo de la carte (JPG/PNG/WEBP, 512 Ko), responses: { '200': { description: OK } } }
   /api/notifications:
     get:
       tags: [Profil et notifications]
@@ -428,7 +462,7 @@ paths:
       summary: Adhérents
       parameters: [{ $ref: '#/components/parameters/q' }, { name: status, in: query, schema: { type: string, enum: [actif, expire, suspendu] } }, { name: sort, in: query, schema: { type: string, enum: [recent, name, expiration] } }, { $ref: '#/components/parameters/page' }]
       responses: { '200': { description: OK } }
-    post: { tags: [Personnel — adhérents et catalogue], summary: Inscrire un adhérent (un lien pour choisir le mot de passe lui est envoyé), responses: { '201': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
+    post: { tags: [Personnel — adhérents et catalogue], summary: Inscrire au guichet avec confirmation explicite (payment_received requis), responses: { '201': { description: OK }, '422': { $ref: '#/components/responses/Validation' } } }
   /api/staff/members/{id}:
     get: { tags: [Personnel — adhérents et catalogue], summary: Fiche adhérent (emprunts, réservations, pénalités, abonnements), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }
     put: { tags: [Personnel — adhérents et catalogue], summary: Modifier un adhérent, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: OK } } }

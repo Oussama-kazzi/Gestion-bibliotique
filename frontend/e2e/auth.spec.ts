@@ -53,11 +53,12 @@ test.describe('authentification et permissions', () => {
     await expect(page).toHaveURL(/\/connexion/)
   })
 
-  test('inscription en ligne', async ({ page }) => {
+  test('inscription en ligne', async ({ page, browser }) => {
     await page.goto('/inscription')
     await page.getByLabel('Prénom').fill('Lina')
     await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('Testeuse')
-    await page.getByLabel('Adresse e-mail').fill(`lina.${Date.now()}@exemple.ma`)
+    const email = `lina.${Date.now()}@exemple.ma`
+    await page.getByLabel('Adresse e-mail').fill(email)
     await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill('court')
     await page.getByLabel('Confirmer le mot de passe').fill('court')
     await page.getByRole('button', { name: 'Créer mon compte' }).click()
@@ -66,7 +67,64 @@ test.describe('authentification et permissions', () => {
     await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill('MotDePasse2026')
     await page.getByLabel('Confirmer le mot de passe').fill('MotDePasse2026')
     await page.getByRole('button', { name: 'Créer mon compte' }).click()
-    await expect(page).toHaveURL(/\/espace$/)
-    await expect(page.getByRole('heading', { name: /Lina/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Suivi de votre demande' })).toBeVisible()
+    await expect(page.getByText(/Votre demande d'inscription a bien été reçue/)).toBeVisible()
+    const staff = await browser.newPage({ baseURL: 'http://localhost:5174' })
+    try {
+      await login(staff, 'bibliothecaire')
+      await staff.goto('/gestion/adherents?vue=demandes')
+      const request = staff.getByRole('article').filter({ hasText: email })
+      await request.getByRole('button', { name: 'Confirmer le paiement' }).click()
+      await request.getByRole('button', { name: 'Approuver' }).click()
+      await expect(request.getByText(/Inscription · Approuvée/)).toBeVisible()
+      await page.getByRole('button', { name: 'Actualiser' }).click()
+      await page.getByRole('link', { name: 'Connectez-vous' }).click()
+      await page.getByLabel('Adresse e-mail').fill(email)
+      await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill('MotDePasse2026')
+      await page.getByRole('button', { name: 'Se connecter' }).click()
+      await expect(page).toHaveURL(/espace$/)
+      await page.goto('/espace/carte')
+      await expect(page.getByLabel(/QR code du numéro BH-/)).toBeVisible()
+    } finally {
+      await staff.close()
+    }
   })
+})
+
+test('virement avec justificatif et refus motivé', async ({ page, browser }) => {
+  const staff = await browser.newPage({ baseURL: 'http://localhost:5174' })
+  await login(staff, 'admin')
+  const headers = await apiHeaders(staff)
+  const settings = await (await staff.request.get('/api/admin/settings', { headers })).json()
+  try {
+    expect((await staff.request.put('/api/admin/settings', { headers, data: { ...settings, bank_details: 'Coordonnées de démonstration' } })).ok()).toBeTruthy()
+    const email = `virement.${Date.now()}@exemple.ma`
+    await page.goto('/inscription')
+    await page.getByLabel('Prénom').fill('Lina')
+    await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('Virement')
+    await page.getByLabel('Adresse e-mail').fill(email)
+    await page.getByRole('textbox', { name: 'Mot de passe', exact: true }).fill('MotDePasse2026')
+    await page.getByLabel('Confirmer le mot de passe').fill('MotDePasse2026')
+    await page.getByLabel('Mode de paiement').selectOption('transfer')
+    await expect(page.getByText('Coordonnées de démonstration')).toBeVisible()
+    await page.getByLabel(/Justificatif de paiement/).setInputFiles({
+      name: 'recu.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nDémonstration\n%%EOF'),
+    })
+    await page.getByRole('button', { name: 'Créer mon compte' }).click()
+    await expect(page.getByText('Paiement · À vérifier')).toBeVisible()
+    await staff.goto('/admin/adherents?vue=demandes')
+    const request = staff.getByRole('article').filter({ hasText: email })
+    const proof = await request.getByRole('link', { name: 'Télécharger le justificatif' }).getAttribute('href')
+    expect((await staff.request.get(proof!, { headers })).headers()['content-type']).toContain('application/pdf')
+    await request.getByRole('button', { name: 'Refuser', exact: true }).click()
+    await expect(request.getByRole('button', { name: 'Confirmer le refus' })).toBeDisabled()
+    await request.getByLabel('Motif du refus').fill('Reçu illisible')
+    await request.getByRole('button', { name: 'Confirmer le refus' }).click()
+    await expect(request.getByText('Paiement · Refusé')).toBeVisible()
+    await page.getByRole('button', { name: 'Actualiser' }).click()
+    await expect(page.getByText(/Demande refusée. Reçu illisible/)).toBeVisible()
+  } finally {
+    await staff.request.put('/api/admin/settings', { headers, data: settings })
+    await staff.close()
+  }
 })

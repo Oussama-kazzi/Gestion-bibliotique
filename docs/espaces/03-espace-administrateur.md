@@ -14,8 +14,8 @@
 
 ## 1. Ce qui est réservé à l'administrateur
 
-L'administrateur **hérite** de toutes les pages du bibliothécaire : poste de prêt, emprunts, retours,
-réservations, pénalités, adhérents, livres et rapports. Elles sont décrites dans
+L'administrateur **hérite** de toutes les pages du bibliothécaire : poste de prêt (qui est aussi **sa page
+d'accueil**), emprunts, retours, réservations, pénalités, adhérents, livres et rapports. Elles sont décrites dans
 [02-espace-bibliothecaire.md](02-espace-bibliothecaire.md).
 
 En plus, certaines actions sont **protégées côté serveur** : même en appelant l'API directement, un bibliothécaire
@@ -32,46 +32,52 @@ reçoit un refus (erreur 403).
 
 ## 2. Le menu de l'espace administrateur
 
+Le menu compte **11 entrées** (17 avant la simplification) :
+
 | Groupe | Menu | Page | Réservé à l'admin ? |
 |---|---|---|---|
-| — | Tableau de bord | `/admin` | **Oui** (statistiques et graphiques) |
-| — | Poste de prêt | `/admin/poste` | Non |
-| Circulation | Nouvel emprunt, Retours, Emprunts, Réservations, Pénalités | `/admin/...` | Non (mais l'annulation de pénalité, oui) |
+| — | Poste de prêt | `/admin` | Non (page d'accueil commune avec le bibliothécaire) |
+| Circulation | Emprunts, Réservations, Pénalités | `/admin/...` | Non (mais l'annulation de pénalité, oui). Nouvel emprunt et Retour : boutons du Poste de prêt et de la liste des emprunts |
 | Fonds et adhérents | Livres | `/admin/livres` | Modification **oui**, consultation non |
-| | Adhérents | `/admin/adherents` | Suppression **oui** |
-| | Abonnements | `/admin/abonnements` | **Oui** |
-| | Auteurs, Catégories, Éditeurs | `/admin/auteurs`, `/admin/categories`, `/admin/editeurs` | **Oui** |
-| Pilotage | Rapports | `/admin/rapports` | Rapports financiers **oui** |
+| | Auteurs et catégories | `/admin/referentiels` | **Oui** — trois onglets : Auteurs, Catégories, Éditeurs |
+| | Adhérents | `/admin/adherents` | Suppression **oui** ; onglet **Abonnements** **oui** |
+| Pilotage | Statistiques et rapports | `/admin/rapports` | Onglet « Vue d'ensemble » et rapports financiers **oui** |
 | Administration | Personnel | `/admin/personnel` | **Oui** |
 | | Paramètres | `/admin/parametres` | **Oui** |
 | | Journal d'activité | `/admin/journal` | **Oui** |
+
+**Anciennes adresses** (redirigées, pour ne casser aucun favori ni lien) : `/admin/poste` → `/admin` ;
+`/admin/auteurs`, `/admin/categories`, `/admin/editeurs` → `/admin/referentiels?type=…` ;
+`/admin/abonnements` → `/admin/adherents?vue=abonnements` ; `/admin/parametres-compte` → `/admin/profil`.
 
 ---
 
 ## 3. Les pages réservées en détail
 
-### 3.1 Tableau de bord (statistiques)
+### 3.1 Statistiques et rapports — onglet « Vue d'ensemble »
 
-**Raccourcis** en haut : Nouvel emprunt, Retour, Inscrire un adhérent, Ajouter un livre, Rapports.
+L'ancien « Tableau de bord » administrateur est devenu le premier onglet de **Statistiques et rapports** :
+l'administrateur arrive sur le **Poste de prêt** (le travail du jour) et ouvre les statistiques quand il pilote.
 
-**Dix indicateurs**, dont plusieurs sont cliquables :
+**Six indicateurs**, chacun affiché **une seule fois** (cliquables pour la plupart) :
 
-| Catalogue et adhérents | Activité | Argent |
-|---|---|---|
-| Livres (notices) | Emprunts en cours | Pénalités impayées (MAD) |
-| Exemplaires physiques (disponibles / empruntés) | Emprunts en retard | Pénalités encaissées (MAD) |
-| Adhérents | Réservations en attente | |
-| Adhérents actifs | Exemplaires disponibles | |
+| Indicateur | Détail sous le chiffre |
+|---|---|
+| Livres | nombre d'exemplaires · disponibles |
+| Adhérents | adhérents actifs |
+| Emprunts en cours | dont en retard |
+| Réservations en attente | — |
+| Pénalités impayées (MAD) | — |
+| Pénalités encaissées (MAD) | — |
 
-**Graphiques**, chacun avec un **tableau de données** accessible :
+**Trois graphiques**, chacun avec un **tableau de données** accessible :
 
 - emprunts et retours **par mois** (courbes) ;
-- nouveaux adhérents par mois ;
 - livres les plus empruntés ;
-- catégories les plus empruntées ;
-- répartition des exemplaires par statut.
+- catégories les plus empruntées.
 
 Enfin, la carte **Activité récente** affiche les dernières actions, avec un lien vers le journal complet.
+Le second onglet, **Rapports détaillés**, contient les tableaux par période et l'export (voir 3.9).
 
 ### 3.2 Gestion du catalogue (Livres)
 
@@ -109,11 +115,11 @@ Enfin, la carte **Activité récente** affiche les dernières actions, avec un l
   - les ISBN déjà présents sont **ignorés** ;
   - les auteurs, catégories et éditeurs inconnus sont **créés automatiquement**.
 
-### 3.3 Auteurs, Catégories, Éditeurs
+### 3.3 Auteurs et catégories (Auteurs, Catégories, Éditeurs)
 
-Trois pages de référentiels, qui fonctionnent de la même façon.
+Une seule page, `/admin/referentiels`, avec **trois onglets** qui fonctionnent de la même façon.
 
-| Page | Champs |
+| Onglet | Champs |
 |---|---|
 | Auteurs | Nom, **biographie** |
 | Catégories | Nom, **description** |
@@ -123,7 +129,10 @@ Trois pages de référentiels, qui fonctionnent de la même façon.
 - La colonne « **Livres** » affiche le nombre de livres rattachés.
 - **La suppression est impossible** tant que des livres y sont rattachés : cela évite de casser le catalogue.
 
-### 3.4 Abonnements
+### 3.4 Abonnements (onglet de la page Adhérents)
+
+Un abonnement concerne toujours un adhérent : c'est donc un **onglet** de la page **Adhérents**
+(`/admin/adherents?vue=abonnements`), visible uniquement par l'administrateur.
 
 - **Trois indicateurs** :
   - adhésions qui **expirent dans 30 jours** ;
@@ -184,7 +193,7 @@ pénalités impayées ou partiellement payées.
 Depuis la fiche d'un adhérent (icône corbeille). Ce n'est possible que **si l'adhérent n'a aucun historique**
 d'emprunts ni de pénalités : on ne perd jamais de données comptables. Sinon, on **suspend** le compte.
 
-### 3.9 Rapports financiers
+### 3.9 Rapports financiers (onglet « Rapports détaillés »)
 
 En plus des 8 rapports du bibliothécaire, l'administrateur a accès à **« Pénalités »** et **« Paiements »**, sur
 une période choisie, avec **export PDF ou Excel**.
@@ -206,7 +215,7 @@ Il trace toutes les **opérations sensibles**, pour savoir **qui a fait quoi et 
 
 ## 4. Démonstration conseillée (4 minutes)
 
-1. **Tableau de bord** : présenter les indicateurs et les graphiques (activité par mois, livres populaires).
+1. **Statistiques et rapports** : présenter les indicateurs et les graphiques (activité par mois, livres populaires).
 2. **Livres → Ajouter un livre** :
    - taper un **ISBN déjà existant** → la détection du doublon s'affiche ;
    - corriger, enregistrer, puis **ajouter 2 exemplaires** → montrer les codes générés et l'**étiquette QR**.
@@ -235,8 +244,10 @@ Il trace toutes les **opérations sensibles**, pour savoir **qui a fait quoi et 
 
 | Élément | Fichier |
 |---|---|
-| Tableau de bord et graphiques | `frontend/src/pages/admin/AdminDashboard.tsx`, `frontend/src/components/Charts.tsx` |
-| Auteurs/catégories/éditeurs, abonnements, personnel, paramètres, journal | `frontend/src/pages/admin/AdminPages.tsx` |
+| Vue d'ensemble et graphiques | `frontend/src/pages/admin/AdminOverview.tsx` (affichée par `frontend/src/pages/staff/ReportsPage.tsx`), `frontend/src/components/Charts.tsx` |
+| Auteurs et catégories, abonnements, personnel, paramètres, journal | `frontend/src/pages/admin/AdminPages.tsx` |
+| Menus de chaque rôle | `frontend/src/components/layout/AppLayout.tsx` |
+| Pages et redirections des anciennes adresses | `frontend/src/App.tsx` |
 | Formulaire livre, exemplaires, import CSV | `frontend/src/pages/staff/BooksPages.tsx` |
 | Droits (Gates) | `backend/app/Providers/AppServiceProvider.php` |
 | Routes admin (`/api/admin/...`) | `backend/routes/api.php` |

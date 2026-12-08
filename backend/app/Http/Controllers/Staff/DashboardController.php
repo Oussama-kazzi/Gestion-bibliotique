@@ -40,7 +40,6 @@ class DashboardController extends Controller
                 'activity_by_month' => $this->monthlyActivity($from),
                 'top_books' => $this->topBooks(8),
                 'top_categories' => $this->topCategories(8),
-                'availability' => BookCopy::select('status', DB::raw('COUNT(*) as total'))->groupBy('status')->pluck('total', 'status'),
             ],
             'recent_activity' => ActivityLog::with('user:id,name')->latest('created_at')->latest('id')->limit(8)
                 ->get(['id', 'user_id', 'action', 'description', 'created_at']),
@@ -60,13 +59,10 @@ class DashboardController extends Controller
                 'pending_reservations' => Reservation::where('status', 'en_attente')->count(),
                 'ready_reservations' => Reservation::where('status', 'disponible')->count(),
             ],
-            'today_loans' => Loan::with($with)->whereDate('borrowed_at', today())->latest('id')->limit(10)->get(),
-            'today_returns' => Loan::with($with)->whereDate('returned_at', today())->latest('updated_at')->limit(10)->get(),
             'expected_returns' => Loan::with($with)->where('status', 'en_cours')->whereBetween('due_at', [today(), today()->addDays(3)])->orderBy('due_at')->limit(10)->get(),
             'overdue_loans' => Loan::with($with)->where('status', 'en_retard')->orderBy('due_at')->limit(10)->get(),
             'pending_reservations' => Reservation::with('member:id,first_name,last_name,membership_number', 'book:id,title')
                 ->whereIn('status', ['en_attente', 'disponible'])->orderBy('reserved_at')->limit(10)->get(),
-            'recent_members' => Member::latest()->limit(6)->get(),
         ]);
     }
 

@@ -18,14 +18,14 @@ test.describe('bibliothécaire', () => {
     await dialog.getByLabel('Prénom').fill('Karim')
     await dialog.getByRole('textbox', { name: 'Nom', exact: true }).fill('Guichet')
     await dialog.getByLabel('Adresse e-mail').fill(`karim.${Date.now()}@exemple.ma`)
+    await dialog.getByRole('checkbox').check()
     await dialog.getByRole('button', { name: 'Inscrire' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Karim Guichet' })).toBeVisible()
 
-    // 2. Nouvel emprunt : adhérent + scan du code-barres
+    // 2. Nouvel emprunt depuis la fiche : l'adhérent est déjà sélectionné, il reste à scanner le livre
     const barcode = await availableBarcode(page, 'Germinal')
-    await page.goto('/gestion/emprunts/nouveau')
-    await page.getByLabel('Rechercher un adhérent').fill('Guichet')
-    await page.getByRole('option', { name: /Karim Guichet/ }).click()
+    await page.getByRole('link', { name: 'Nouvel emprunt' }).click()
+    await expect(page.locator('dd', { hasText: 'Karim Guichet' })).toBeVisible()
     await expect(page.getByText(/Adhésion valide jusqu'au/)).toBeVisible()
     await page.getByLabel(/Scanner ou saisir/).fill(barcode)
     await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
@@ -37,16 +37,38 @@ test.describe('bibliothécaire', () => {
     await expect(page.getByText("Reçu d'emprunt").first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Imprimer le reçu' })).toBeVisible()
 
-    // 4. Retour par scan
-    await page.goto('/gestion/retours')
+    // 4. Retour par scan, depuis le scanner du Poste de prêt (exemplaire emprunté -> écran de retour)
+    await page.goto('/gestion')
     await page.getByLabel(/Scanner ou saisir/).fill(barcode)
     await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/gestion\/retours/)
     await expect(page.getByText('Emprunt trouvé')).toBeVisible()
     await page.getByRole('button', { name: 'Enregistrer le retour' }).click()
     await expect(page.getByText(/Retour enregistré/).first()).toBeVisible()
     await expect(page.getByText('Aucun retard.')).toBeVisible()
 
     // 5. Retour en double impossible : l'exemplaire n'est plus emprunté
+    await page.getByLabel(/Scanner ou saisir/).fill(barcode)
+    await page.keyboard.press('Enter')
+    await expect(page.getByText("Cet exemplaire n'est pas emprunté actuellement.")).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('menu du bibliothécaire : 7 pages, actions du guichet sur les pages', async ({ page }) => {
+    const nav = page.getByRole('navigation', { name: "Menu de l'application" })
+    const links = await nav.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')!).filter((h) => h.startsWith('/gestion')))
+    expect(links).toEqual(['/gestion', '/gestion/emprunts', '/gestion/reservations', '/gestion/penalites', '/gestion/livres', '/gestion/adherents', '/gestion/rapports'])
+    // Retour accessible depuis la liste des emprunts ; « Emprunts » reste allumé dans le menu
+    await page.goto('/gestion/emprunts')
+    await page.getByRole('link', { name: 'Retour', exact: true }).click()
+    await expect(page).toHaveURL(/\/gestion\/retours$/)
+    await expect(nav.getByRole('link', { name: 'Emprunts' })).toHaveClass(/bg-ivory/)
+  })
+
+  test('page Retours : un exemplaire non emprunté est refusé', async ({ page }) => {
+    const errors = watchConsole(page)
+    const barcode = await availableBarcode(page, 'Germinal')
+    await page.goto('/gestion/retours')
     await page.getByLabel(/Scanner ou saisir/).fill(barcode)
     await page.keyboard.press('Enter')
     await expect(page.getByText("Cet exemplaire n'est pas emprunté actuellement.")).toBeVisible()
@@ -87,12 +109,15 @@ test.describe('bibliothécaire', () => {
 test.describe('administrateur', () => {
   test.beforeEach(async ({ page }) => login(page, 'admin'))
 
-  test('tableau de bord : statistiques et graphiques', async ({ page }) => {
+  test("accueil = poste de prêt ; statistiques dans « Statistiques et rapports »", async ({ page }) => {
     const errors = watchConsole(page)
-    await expect(page.getByText('Livres (notices)')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Poste de prêt' })).toBeVisible()
+    await page.goto('/admin/rapports')
+    await expect(page.getByRole('tab', { name: "Vue d'ensemble" })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByText('Pénalités encaissées')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Emprunts et retours par mois' })).toBeVisible()
     await expect(page.locator('.recharts-surface').first()).toBeVisible()
-    expect(await page.locator('.recharts-surface').count()).toBe(5)
+    expect(await page.locator('.recharts-surface').count()).toBe(3)
     await expectAccessible(page)
     expect(errors).toEqual([])
   })
@@ -101,7 +126,8 @@ test.describe('administrateur', () => {
     const errors = watchConsole(page)
     const nav = page.getByRole('navigation', { name: "Menu de l'application" })
     const links = await nav.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')!).filter((h) => h.startsWith('/admin')))
-    expect(links.length).toBeGreaterThanOrEqual(17)
+    // Menu simplifié : 11 entrées (au lieu de 17)
+    expect(links.length).toBe(11)
     for (const href of links) {
       await page.goto(href)
       await expect(page.getByRole('heading', { level: 1 }), href).toBeVisible()
@@ -109,6 +135,27 @@ test.describe('administrateur', () => {
       await expect(page.getByText('Page introuvable'), href).toHaveCount(0)
     }
     expect(errors).toEqual([])
+  })
+
+  test('anciennes adresses redirigées vers les pages regroupées', async ({ page }) => {
+    const redirects: [string, RegExp, string][] = [
+      ['/admin/poste', /\/admin$/, 'Poste de prêt'],
+      ['/admin/auteurs', /referentiels\?type=auteurs$/, 'Auteurs et catégories'],
+      ['/admin/editeurs', /referentiels\?type=editeurs$/, 'Auteurs et catégories'],
+      ['/admin/abonnements', /adherents\?vue=abonnements$/, 'Adhérents'],
+      ['/admin/parametres-compte', /\/admin\/profil$/, 'Mon compte'],
+    ]
+    for (const [from, to, heading] of redirects) {
+      await page.goto(from)
+      await expect(page, from).toHaveURL(to)
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    }
+    await page.goto('/admin/abonnements')
+    await expect(page.getByRole('tab', { name: 'Abonnements' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByText("Recettes de l'année")).toBeVisible()
+    await page.goto('/admin/referentiels?type=editeurs')
+    await expect(page.getByRole('tab', { name: 'Éditeurs' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('button', { name: 'Ajouter un éditeur' })).toBeVisible()
   })
 
   test('créer un livre (ISBN en double détecté), ajouter des exemplaires', async ({ page }) => {
@@ -134,6 +181,7 @@ test.describe('administrateur', () => {
 
   test('rapport avec export PDF et Excel', async ({ page }) => {
     await page.goto('/admin/rapports')
+    await page.getByRole('tab', { name: 'Rapports détaillés' }).click()
     // Période par défaut : le mois en cours
     await expect(page.getByText(/\d+ ligne\(s\)/)).toBeVisible()
     for (const [button, ext] of [['PDF', '.pdf'], ['Excel', '.xlsx']]) {

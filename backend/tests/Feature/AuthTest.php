@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -46,26 +45,12 @@ class AuthTest extends TestCase
         $this->postJson('/api/login', ['email' => $user->email, 'password' => 'Secret123'])->assertStatus(429);
     }
 
-    public function test_registration_creates_user_member_and_subscription(): void
-    {
-        $this->postJson('/api/register', [
-            'first_name' => 'Salma', 'last_name' => 'Tazi', 'email' => 'salma@exemple.ma',
-            'password' => 'MotDePasse1', 'password_confirmation' => 'MotDePasse1',
-        ])->assertCreated()->assertJsonPath('user.role', 'adherent');
-
-        $member = Member::whereHas('user', fn ($q) => $q->where('email', 'salma@exemple.ma'))->firstOrFail();
-        $this->assertMatchesRegularExpression('/^BH-\d{6}$/', $member->membership_number);
-        $this->assertTrue($member->is_valid);
-        $this->assertSame(1, $member->subscriptions()->count());
-        $this->assertNotSame('MotDePasse1', $member->user->password, 'Le mot de passe doit être haché');
-    }
-
-    public function test_registration_validates_password_strength_and_unique_email(): void
+    public function test_registration_validates_password_strength(): void
     {
         User::factory()->create(['email' => 'pris@exemple.ma']);
         $this->postJson('/api/register', [
-            'first_name' => 'A', 'last_name' => 'B', 'email' => 'pris@exemple.ma', 'password' => 'court', 'password_confirmation' => 'court',
-        ])->assertStatus(422)->assertJsonValidationErrors(['email', 'password']);
+            'first_name' => 'A', 'last_name' => 'B', 'email' => 'pris@exemple.ma', 'method' => 'cash', 'password' => 'court', 'password_confirmation' => 'court',
+        ])->assertStatus(422)->assertJsonValidationErrors(['password']);
     }
 
     public function test_password_reset_flow(): void

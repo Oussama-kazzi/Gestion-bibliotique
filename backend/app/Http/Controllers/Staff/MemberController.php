@@ -11,6 +11,8 @@ use App\Services\LoanService;
 use App\Services\MemberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Support\Settings;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 
@@ -42,7 +44,22 @@ class MemberController extends Controller
     public function store(Request $request, MemberService $service): JsonResponse
     {
         $data = $this->validated($request);
-        $member = $service->register($data, null, $request->user());
+        $request->validate(['payment_received' => ['accepted']]);
+        $member = DB::transaction(function () use ($service, $data, $request) {
+            $staff = $request->user();
+            $amount = Settings::get('membership_fee');
+            unset($data['registered_at'], $data['expires_at']);
+            $member = $service->register([...$data, 'amount' => $amount], null, $staff);
+            DB::table('registrations')->insert([
+                'user_id' => $member->user_id, 'first_name' => $member->first_name, 'last_name' => $member->last_name,
+                'address' => $member->address, 'amount' => $amount, 'method' => 'cash', 'payment_status' => 'confirmed',
+                'status' => 'approved', 'confirmed_by' => $staff->id, 'reviewed_by' => $staff->id,
+                'confirmed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            ActivityLog::record('inscription.confirm', 'Paiement reçu au guichet', $member, ['amount' => $amount]);
+            ActivityLog::record('inscription.approve', 'Inscription approuvée au guichet', $member);
+            return $member;
+        });
 
         // Le mot de passe est choisi par l'adhérent lui-même via le lien reçu par e-mail.
         Password::sendResetLink(['email' => $member->user->email]);

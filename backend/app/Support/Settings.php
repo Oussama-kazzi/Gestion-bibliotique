@@ -29,6 +29,7 @@ class Settings
         'reservation_pickup_days' => 3,
         'membership_duration_months' => 12,
         'membership_fee' => 100,
+        'bank_details' => '',
         // Notifications
         'email_notifications_enabled' => true,
         'reminder_days_before_due' => 2,
@@ -41,7 +42,7 @@ class Settings
     public const PUBLIC_KEYS = [
         'library_name', 'logo_path', 'contact_email', 'contact_phone', 'contact_address', 'opening_hours',
         'about_text', 'loan_duration_days', 'max_active_loans', 'daily_penalty_rate', 'reservation_pickup_days',
-        'currency', 'default_theme', 'membership_fee', 'membership_duration_months', 'max_extensions', 'extension_days',
+        'bank_details', 'currency', 'default_theme', 'membership_fee', 'membership_duration_months', 'max_extensions', 'extension_days',
         'lost_book_fee', 'max_unpaid_penalties',
     ];
 

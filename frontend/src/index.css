@@ -168,6 +168,42 @@ p { text-wrap: pretty; }
 }
 .animate-page-in { animation: page-in 0.35s var(--ease-editorial) both; }
 
+/* Assistant virtuel : ouverture du panneau et points « en train d'écrire » */
+@keyframes chatbot-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.chatbot-panel { animation: chatbot-in 0.32s var(--ease-editorial) both; transform-origin: bottom right; }
+@keyframes chatbot-dot {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+.chatbot-dot { animation: chatbot-dot 1s ease-in-out infinite; }
+@keyframes chat-message-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.chat-message-in { animation: chat-message-in 0.3s var(--ease-editorial) both; }
+/* Barre de défilement discrète (fine, couleur de la ligne) */
+.chat-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink-3) 35%, transparent) transparent; }
+.chat-scroll::-webkit-scrollbar { width: 6px; }
+.chat-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: color-mix(in oklab, var(--ink-3) 35%, transparent); }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+/* Carrousel de cartes : bords en fondu pour indiquer qu'on peut faire défiler */
+.chat-fade-x { mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 1.5rem), transparent 100%); }
+/* Bouton flottant : halo doré qui pulse doucement, puis bulle « Une question ? » */
+@keyframes chat-fab-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  70%, 100% { transform: scale(1.45); opacity: 0; }
+}
+.chat-fab-ring { animation: chat-fab-ring 2.4s ease-out 1s 4; opacity: 0; }
+@keyframes chat-hint {
+  0%, 100% { opacity: 0; transform: translateX(8px); }
+  8%, 85% { opacity: 1; transform: none; }
+}
+.chat-hint { animation: chat-hint 7s var(--ease-editorial) 1.2s both; }
+
 /* Listes déroulantes : flèche discrète dessinée en SVG (remplace la flèche native) */
 .select-chevron {
   appearance: none;
@@ -178,6 +214,78 @@ p { text-wrap: pretty; }
 }
 .dark .select-chevron {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a39c8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Listes déroulantes : la liste ouverte est elle aussi stylée (coins arrondis, fond « verre » flouté).
+   « appearance: base-select » n'existe que dans les navigateurs récents (Chrome, Edge) : ailleurs, la liste
+   native du système reste utilisée. Le <select> reste un vrai <select> : clavier, lecteurs d'écran et formulaires
+   fonctionnent comme avant. */
+@supports (appearance: base-select) {
+  select,
+  select.select-chevron, /* plus spécifique que « .select-chevron { appearance: none } » */
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select,
+  select.select-chevron {
+    display: inline-flex;
+    align-items: center; /* texte centré verticalement, comme avant */
+  }
+  select::picker-icon {
+    display: none; /* la flèche est déjà dessinée par .select-chevron */
+  }
+  select::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    max-height: min(22rem, 60vh);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border: 1px solid color-mix(in oklab, var(--line) 75%, transparent);
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--surface) 70%, transparent);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 22px 48px -20px rgb(32 36 32 / 0.4);
+    color: var(--ink);
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.16s ease-out, translate 0.2s var(--ease-editorial), overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  select option {
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+  select option:hover,
+  select option:focus-visible {
+    outline: none;
+    background: color-mix(in oklab, var(--color-brand-500) 12%, transparent);
+  }
+  select option:checked {
+    font-weight: 600;
+    color: var(--color-brand-700);
+    background: color-mix(in oklab, var(--color-brand-500) 16%, transparent);
+  }
+  .dark select option:checked {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--color-brand-500) 30%, transparent);
+  }
+  select option::checkmark {
+    color: var(--color-accent-500);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

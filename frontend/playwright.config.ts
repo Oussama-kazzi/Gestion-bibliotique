@@ -14,6 +14,8 @@ export default defineConfig({
     locale: 'fr-FR',
     timezoneId: 'Africa/Casablanca',
     trace: 'retain-on-failure',
+    // Carte « Cookies » déjà acceptée : elle ne gêne pas les clics. Elle a son propre test (public.spec.ts).
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:5174', localStorage: [{ name: 'cookies-ok', value: '1' }] }] },
   },
   projects: [
     { name: 'ordinateur', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

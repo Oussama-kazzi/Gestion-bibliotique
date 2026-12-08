@@ -284,7 +284,7 @@ function Favorites({ data }: { data: HomeData | null }) {
   if (books.length < 2) return null
   return (
     <section className="bg-surface-2" aria-labelledby="favorites-title">
-      <div className="mx-auto max-w-[1320px] px-4 pt-16 sm:px-8 lg:pt-20">
+      <div className="mx-auto max-w-[1320px] px-4 pt-8 sm:px-8 lg:pt-10">
         <SectionHeader id="favorites-title" title="Coups de cœur"
           aside={<p>Les cinq livres les plus empruntés. Faites défiler la page pour passer de l’un à l’autre.</p>} />
       </div>
